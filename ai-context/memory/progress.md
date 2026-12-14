@@ -24,6 +24,9 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 
 ## Log sesi
 
+### 2026-12-14 — Perbaikan instalasi pnpm
+- Selesai: samakan deklarasi Supabase CLI di `package.json` dengan versi 3.6.0 di lockfile setelah merge Dependabot. Instalasi `pnpm install --frozen-lockfile` lulus.
+
 ### 2026-12-14 — Fase 01
 - Selesai: routing en/id, registrasi email, verifikasi, login, logout, reset, guard dengan sesi server, header keamanan, dan helper uang berbasis bigint. Guard workspace/admin menolak akses sampai skema tersedia.
 - Verifikasi: 46 tes unit, 9 tes Chromium, 3 pemeriksaan pgTAP, lint skema, typecheck, ESLint, i18n (55 kunci), build, dan audit produksi lulus. Alur auth lengkap berjalan di kedua bahasa dengan GoTrue dan Mailpit lokal. Tes browser juga memeriksa cookie sesi, CSP, dan layout auth 360/768/1280 px dalam kedua tema.
