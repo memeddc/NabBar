@@ -6,13 +6,17 @@ import {
   Sparkles,
 } from "lucide-react";
 import Image from "next/image";
+import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LanguageSwitcher } from "@/components/auth/language-switcher";
+import { Link } from "@/i18n/routing";
 import { ThemeToggle } from "@/components/foundation/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default async function HomePage() {
   const t = await getTranslations("foundation");
+  const auth = await getTranslations("auth.links");
 
   return (
     <main className="mx-auto max-w-[1200px] space-y-6 px-4 pt-6 pb-10 md:px-6">
@@ -28,7 +32,10 @@ export default async function HomePage() {
           />
           <span className="text-h3 font-semibold">{t("app.name")}</span>
         </div>
-        <ThemeToggle light={t("theme.light")} dark={t("theme.dark")} />
+        <div className="flex shrink-0 items-center gap-3">
+          <LanguageSwitcher pathname="/" />
+          <ThemeToggle light={t("theme.light")} dark={t("theme.dark")} />
+        </div>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
@@ -42,12 +49,17 @@ export default async function HomePage() {
               <h1 className="text-h1 font-semibold">{t("home.title")}</h1>
               <p className="text-muted">{t("home.description")}</p>
             </div>
-            <Button asChild className="min-h-11">
-              <a href="/offline">
-                {t("home.offlineLink")}
-                <ArrowRight aria-hidden="true" />
-              </a>
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild className="min-h-11">
+                <Link href="/login">{auth("login")}</Link>
+              </Button>
+              <Button asChild variant="link" className="min-h-11">
+                <NextLink href="/offline" prefetch={false}>
+                  {t("home.offlineLink")}
+                  <ArrowRight aria-hidden="true" />
+                </NextLink>
+              </Button>
+            </div>
           </CardContent>
         </Card>
         <Card className="gap-0 bg-surface py-0 shadow-card lg:col-span-4 dark:shadow-none">
