@@ -1,0 +1,29 @@
+{
+  "foundation": {
+    "app": {
+      "name": "Nabung Bareng",
+      "shortName": "Vow",
+      "description": "Tabungan untuk pasangan."
+    },
+    "home": {
+      "title": "Tabungan untuk pasangan",
+      "description": "Dua rekening. Satu masa depan.",
+      "offlineLink": "Lihat halaman offline",
+      "celebrate": "Pencapaian",
+      "statusTitle": "Warna status",
+      "success": "Berhasil",
+      "warning": "Peringatan",
+      "danger": "Kesalahan"
+    },
+    "theme": {
+      "light": "Ganti ke mode terang",
+      "dark": "Ganti ke mode gelap",
+      "toggle": "Ganti tema warna"
+    },
+    "offline": {
+      "title": "Kamu sedang offline",
+      "description": "Periksa koneksi, lalu coba buka Nabung Bareng lagi.",
+      "retry": "Coba lagi"
+    }
+  }
+}

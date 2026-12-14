@@ -12,24 +12,25 @@ Prinsip:
 5. **Cepat dicatat.** Form muncul sebagai bottom sheet, field minimum, autofill dari OCR.
 
 ## 2. Warna (token CSS variable, dipakai lewat Tailwind)
-Netral hangat (stone) + satu aksen hijau sage (pertumbuhan, tenang) + amber khusus perayaan.
+Palet logo Vow: Deep Indigo `#28265E`, Coral `#FF6B55`, Rose Gold `#FFA089`, dan Warm Off-White `#F8F7F4`. Indigo dan off-white menjadi dasar UI. Warna turunan coral dan rose gold dipakai untuk perayaan dan warna anggota. Gunakan varian token untuk teks agar kontras tetap memadai.
 
 | Token | Light | Dark | Pakai untuk |
 |---|---|---|---|
-| `--background` | `#FAFAF9` | `#0C0A09` | latar halaman |
-| `--surface` | `#FFFFFF` | `#1C1917` | kartu, sheet |
-| `--surface-muted` | `#F5F5F4` | `#292524` | latar input, chip |
-| `--border` | `#E7E5E4` | `#2E2A27` | garis |
-| `--text` | `#1C1917` | `#FAFAF9` | teks utama |
-| `--text-muted` | `#57534E` | `#A8A29E` | teks sekunder (kontras ≥ 4.5:1) |
-| `--primary` | `#2F5D50` | `#7FB3A3` | tombol utama, progress, link |
-| `--primary-foreground` | `#FFFFFF` | `#0C0A09` | teks di atas primary |
-| `--primary-soft` | `#E6EFEC` | `#1E2E29` | latar highlight lembut |
-| `--celebrate` | `#D97706` | `#F59E0B` | streak, badge, confetti — JARANG dipakai |
-| `--danger` | `#B42318` | `#F97066` | error, hapus |
-| `--warning` | `#B54708` | `#FDB022` | DTI waspada, budget 80% |
-| `--person-a` | `#5B6B8C` | `#93A3C4` | anggota pertama di chart |
-| `--person-b` | `#B5694B` | `#E09A7E` | anggota kedua di chart |
+| `--background` | `#F8F7F4` | `#141222` | latar halaman |
+| `--surface` | `#FFFFFF` | `#211E32` | kartu, sheet |
+| `--surface-muted` | `#F0EDE8` | `#2D293E` | latar input, chip |
+| `--border` | `#E3DED8` | `#3C384D` | garis |
+| `--text` | `#1C1930` | `#F8F7F4` | teks utama |
+| `--text-muted` | `#57534E` | `#BAB4C6` | teks sekunder (kontras ≥ 4.5:1) |
+| `--primary` | `#28265E` | `#C2BDF3` | tombol utama, progress, link |
+| `--primary-foreground` | `#FFFFFF` | `#141222` | teks di atas primary |
+| `--primary-soft` | `#EEEDF8` | `#322D50` | latar highlight lembut |
+| `--celebrate` | `#9F442F` | `#FFA089` | streak, badge, confetti — JARANG dipakai |
+| `--danger` | `#B42318` | `#FF817D` | error, hapus |
+| `--warning` | `#9A470B` | `#FDB022` | DTI waspada, budget 80% |
+| `--success` | `#27604A` | `#8BD4AE` | status berhasil |
+| `--person-a` | `#54518A` | `#B4AEE7` | anggota pertama di chart |
+| `--person-b` | `#A4493A` | `#FFA089` | anggota kedua di chart |
 
 Warna grup tujuan (pilihan user, semua muted): `#2F5D50`, `#5B6B8C`, `#B5694B`, `#7A6A9E`, `#A07D2E`, `#3F7A8C`, `#8C5B6B`, `#6B7A3F`.
 Warna anggota sengaja tidak biru/pink supaya tidak terikat stereotip gender.

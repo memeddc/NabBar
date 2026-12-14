@@ -1,0 +1,10 @@
+ai-context/
+pnpm-lock.yaml
+.next/
+node_modules/
+supabase/.temp/
+playwright-report/
+test-results/
+public/sw.js
+public/sw.js.map
+public/serwist-*.js*

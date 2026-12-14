@@ -59,3 +59,13 @@ Keputusan baru ditambahkan di bawah dengan nomor berikutnya. Keputusan lama yang
 ## ADR-013 — Gamifikasi memberi hadiah konsistensi, bukan besar nominal
 - **Alasan:** pasangan dengan penghasilan berbeda tidak boleh merasa kalah; aplikasi tidak boleh mempermalukan user soal uang.
 - **Konsekuensi:** XP & badge dari kebiasaan (rutin setor, tepat waktu, streak), tidak dari besar setoran. Tidak ada leaderboard antar-pasangan.
+
+## ADR-014 — Token merek dari logo Vow
+- **Konteks:** Logo Vow menetapkan indigo, coral, rose gold, dan off-white sebagai warna merek.
+- **Keputusan:** Petakan palet logo ke token light/dark. Pakai varian yang lolos kontras untuk teks dan kontrol. Pertahankan warna semantik tersendiri untuk berhasil, peringatan, dan kesalahan.
+- **Konsekuensi:** Perubahan palet diverifikasi lewat tes kontras. Tipografi Plus Jakarta Sans dan aturan layout tetap mengikuti design system.
+
+## ADR-015 — App shell offline dengan Serwist dan Webpack
+- **Konteks:** Build Serwist untuk Next.js perlu menyuntikkan inventaris aset ke service worker. Aplikasi juga perlu membuka halaman offline tanpa menyimpan respons privat.
+- **Keputusan:** Gunakan Webpack untuk integrasi Serwist dan precache aset build serta dokumen publik `/offline`. Navigasi memakai jaringan dengan fallback ke halaman offline. Permintaan API dan data memakai jaringan.
+- **Konsekuensi:** Service worker hanya aktif pada build produksi/preview. Pengecekan browser memverifikasi isi cache, aktivasi, dan perilaku saat koneksi diputus.
