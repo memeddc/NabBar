@@ -25,5 +25,63 @@
       "description": "Check your connection, then try opening Nabung Bareng again.",
       "retry": "Try again"
     }
+  },
+  "language": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
+  "auth": {
+    "titles": {
+      "login": "Log in",
+      "register": "Create your account",
+      "forgot": "Forgot your password?",
+      "confirm": "Verify your email",
+      "reset": "Choose a new password",
+      "inbox": "Check your email",
+      "dashboard": "Your account"
+    },
+    "fields": {
+      "email": "Email address",
+      "password": "Password",
+      "pending": "Please wait…"
+    },
+    "buttons": {
+      "login": "Log in",
+      "register": "Create account",
+      "forgot": "Send reset link",
+      "confirm": "Verify email",
+      "reset": "Save password",
+      "logout": "Log out"
+    },
+    "links": {
+      "navigation": "Account links",
+      "login": "Log in",
+      "register": "Create an account",
+      "forgot": "Forgot password?"
+    },
+    "notices": {
+      "verified": "Your email is verified. You can log in now.",
+      "passwordSet": "Your password was updated. Log in with your new password.",
+      "confirmationSent": "If your email can be used to sign up, you’ll receive a verification link.",
+      "recoverySent": "If an account matches that address, you’ll receive a password reset link."
+    },
+    "errors": {
+      "credentials": "We couldn’t log you in. Check your details and any verification email, then try again.",
+      "notAuthenticated": "Log in to continue.",
+      "notVerified": "Verify your email to continue.",
+      "forbidden": "This action is unavailable for your account.",
+      "link": "This link is invalid or has expired. Request a new email.",
+      "recovery": "We couldn’t finish resetting your password. Request a new link to try again.",
+      "unavailable": "We couldn’t complete your request. Try again in a moment."
+    }
+  },
+  "validation": {
+    "invalid": "Check your details and try again.",
+    "email": "Enter a valid email address.",
+    "password": "Use at least 10 characters and at most 72 bytes."
+  },
+  "money": {
+    "hidden": "Amount hidden",
+    "invalid": "Enter an amount in your local format."
   }
 }
