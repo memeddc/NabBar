@@ -25,5 +25,63 @@
       "description": "Periksa koneksi, lalu coba buka Nabung Bareng lagi.",
       "retry": "Coba lagi"
     }
+  },
+  "language": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
+  "auth": {
+    "titles": {
+      "login": "Masuk",
+      "register": "Buat akun",
+      "forgot": "Lupa kata sandi?",
+      "confirm": "Verifikasi email",
+      "reset": "Pilih kata sandi baru",
+      "inbox": "Cek email",
+      "dashboard": "Akun kamu"
+    },
+    "fields": {
+      "email": "Alamat email",
+      "password": "Kata sandi",
+      "pending": "Tunggu sebentar…"
+    },
+    "buttons": {
+      "login": "Masuk",
+      "register": "Buat akun",
+      "forgot": "Kirim tautan reset",
+      "confirm": "Verifikasi email",
+      "reset": "Simpan kata sandi",
+      "logout": "Keluar"
+    },
+    "links": {
+      "navigation": "Tautan akun",
+      "login": "Masuk",
+      "register": "Buat akun",
+      "forgot": "Lupa kata sandi?"
+    },
+    "notices": {
+      "verified": "Email kamu sudah terverifikasi. Sekarang kamu bisa masuk.",
+      "passwordSet": "Kata sandi sudah diperbarui. Masuk dengan kata sandi baru.",
+      "confirmationSent": "Kalau alamat email bisa dipakai untuk mendaftar, kamu akan menerima tautan verifikasi.",
+      "recoverySent": "Kalau ada akun dengan alamat itu, kamu akan menerima tautan untuk mengatur ulang kata sandi."
+    },
+    "errors": {
+      "credentials": "Kami belum bisa memasukkan kamu. Periksa data dan email verifikasi, lalu coba lagi.",
+      "notAuthenticated": "Masuk untuk melanjutkan.",
+      "notVerified": "Verifikasi email untuk melanjutkan.",
+      "forbidden": "Aksi ini tidak tersedia untuk akunmu.",
+      "link": "Tautan ini tidak valid atau sudah kedaluwarsa. Minta email baru.",
+      "recovery": "Kami belum bisa menyelesaikan pengaturan ulang. Minta tautan baru untuk mencoba lagi.",
+      "unavailable": "Permintaanmu belum bisa diproses. Coba lagi sebentar lagi."
+    }
+  },
+  "validation": {
+    "invalid": "Periksa datamu, lalu coba lagi.",
+    "email": "Masukkan alamat email yang valid.",
+    "password": "Gunakan minimal 10 karakter dan maksimal 72 byte."
+  },
+  "money": {
+    "hidden": "Nominal disembunyikan",
+    "invalid": "Masukkan nominal sesuai format bahasamu."
   }
 }

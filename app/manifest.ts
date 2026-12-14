@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getTranslations } from "next-intl/server";
 import { appColors } from "./app-presentation";
 
+export const dynamic = "force-static";
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const t = await getTranslations("foundation.app");
   return {

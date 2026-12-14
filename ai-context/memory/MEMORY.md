@@ -83,7 +83,7 @@ config/tenants/{tenant}.ts       branding per tenant
 | Sebelum PR / akhir fase | `security-review` |
 
 ## Status singkat
-- Fase saat ini: **00 — review**. Penerimaan di preview masih perlu diverifikasi.
+- Fase saat ini: **01 — review**. Auth en/id dan tes lokal lulus. Uji perangkat di Vercel ditunda sampai deployment.
 - Terakhir diperbarui: 2026-12-14.
 
 ## Gotchas (jebakan yang sudah ditemukan)
@@ -95,4 +95,5 @@ config/tenants/{tenant}.ts       branding per tenant
 - Vercel Cron di paket Hobby hanya harian → penjadwal pakai Supabase pg_cron + pg_net.
 - Integrasi `@serwist/next` memakai Webpack. Uji instalasi dan fallback offline dengan build produksi karena mode dev tidak mendaftarkan service worker.
 - Cloud dapat memblokir registry ECR Supabase. Bila perlu, pakai registry resmi Docker Hub dengan `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm exec supabase start`. Jika disk Docker tidak cukup untuk seluruh stack, `pnpm exec supabase db start` cukup untuk tes skema dan pgTAP.
+- Template email lokal di-mount ke Kong dan perlu dapat dibaca container. Bila Docker memakai proxy, pastikan GoTrue bisa mengakses host Kong dan loopback di jaringan internal. Verifikasi dengan alur email nyata di Mailpit karena pemeriksaan kesehatan container dapat membaca proxy secara berbeda.
 - (tambahkan temuan baru di sini)
