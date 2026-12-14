@@ -69,3 +69,8 @@ Keputusan baru ditambahkan di bawah dengan nomor berikutnya. Keputusan lama yang
 - **Konteks:** Build Serwist untuk Next.js perlu menyuntikkan inventaris aset ke service worker. Aplikasi juga perlu membuka halaman offline tanpa menyimpan respons privat.
 - **Keputusan:** Gunakan Webpack untuk integrasi Serwist dan precache aset build serta dokumen publik `/offline`. Navigasi memakai jaringan dengan fallback ke halaman offline. Permintaan API dan data memakai jaringan.
 - **Konsekuensi:** Service worker hanya aktif pada build produksi/preview. Pengecekan browser memverifikasi isi cache, aktivasi, dan perilaku saat koneksi diputus.
+
+## ADR-016 — Sesi auth di server dan konfirmasi email lewat formulir
+- **Konteks:** Sesi dan tautan auth perlu bekerja di en dan id tanpa memberi JavaScript browser akses ke token sesi.
+- **Keputusan:** Supabase SSR menyimpan sesi dalam cookie HttpOnly, Secure, dan SameSite=Lax. Proxy menyegarkan sesi dan memberi nonce CSP per respons. Halaman konfirmasi dan reset menukar token email lewat POST dari origin aplikasi yang dikonfigurasi.
+- **Konsekuensi:** Browser client hanya memakai konfigurasi publik tanpa sesi. Tautan email tidak dikonsumsi ketika halaman dibuka oleh pemindai tautan. Akses workspace dan admin tetap ditolak sampai skema dan kebijakan terkait tersedia.
