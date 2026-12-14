@@ -94,5 +94,5 @@ config/tenants/{tenant}.ts       branding per tenant
 - iOS hanya menerima Web Push jika PWA sudah di-install ke Home Screen (iOS 16.4+).
 - Vercel Cron di paket Hobby hanya harian → penjadwal pakai Supabase pg_cron + pg_net.
 - Integrasi `@serwist/next` memakai Webpack. Uji instalasi dan fallback offline dengan build produksi karena mode dev tidak mendaftarkan service worker.
-- Cloud dapat memblokir registry ECR Supabase. Bila perlu, pakai registry resmi Docker Hub dengan `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm exec supabase start`.
+- Cloud dapat memblokir registry ECR Supabase. Bila perlu, pakai registry resmi Docker Hub dengan `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm exec supabase start`. Jika disk Docker tidak cukup untuk seluruh stack, `pnpm exec supabase db start` cukup untuk tes skema dan pgTAP.
 - (tambahkan temuan baru di sini)
