@@ -1,6 +1,6 @@
 # Nabung Bareng
 
-Nabung Bareng (Vow) is a savings PWA for couples. The Phase 00 home page demonstrates the design tokens and the offline experience.
+Nabung Bareng (Vow) is a savings PWA for couples. The home page demonstrates the design tokens and the offline experience. Email authentication is available in English and Bahasa Indonesia.
 
 ## Local development
 
@@ -11,7 +11,15 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open `http://localhost:3000` and use the theme button to switch between light and dark. The token page works without secrets or a database connection. Copy [.env.example](.env.example) to `.env.local` when a local integration needs configuration.
+Open `http://127.0.0.1:3000`. The home page works without a database connection. Use the theme and language controls to switch appearance and language.
+
+For account flows, run `pnpm exec supabase start` and copy [.env.example](.env.example) to `.env.local`. Set `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000` and use the local API URL and public key from Supabase for `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The other services can stay unconfigured for this workflow.
+
+1. Open `/en/register` or `/id/register` and submit a new email and password.
+2. Open the local Mailpit inbox at `http://127.0.0.1:54324`, follow the verification link, and select **Verify email**.
+3. Log in, then log out from the account page. Use **Forgot password?** to receive a reset link and set a new password.
+
+Set `SECURITY_CONTACT_EMAIL` to the approved public reporting address to serve `/.well-known/security.txt`. When configuring hosted auth later, set the HTTPS app origin, allowlist both localized callback URLs, and install the confirmation and recovery templates from [supabase/templates](supabase/templates).
 
 ## Checks
 
@@ -26,8 +34,10 @@ pnpm i18n:check
 pnpm build
 pnpm audit --prod --audit-level=high
 pnpm exec playwright install chromium
-pnpm test:e2e
+pnpm test:e2e:auth
 ```
+
+`pnpm test:e2e:auth` uses the local Supabase API and Mailpit. Run `pnpm test:e2e` to run browser checks that can run without Supabase.
 
 `pnpm db:types` regenerates `lib/supabase/database.types.ts` from the running local database. The Phase 00 database test checks the local roles and the RLS invariant for public tables. Tenant isolation tests require the application schema.
 

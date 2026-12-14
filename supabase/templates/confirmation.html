@@ -1,0 +1,17 @@
+{{ if eq .Data.locale "id" }}
+<h1>Verifikasi email Nabung Bareng</h1>
+<p>Konfirmasi alamat email untuk mengaktifkan akunmu.</p>
+<p>
+  <a href="{{ .RedirectTo }}?type=email&amp;token_hash={{ .TokenHash }}"
+    >Verifikasi email</a
+  >
+</p>
+{{ else }}
+<h1>Verify your Nabung Bareng email</h1>
+<p>Confirm your email address to activate your account.</p>
+<p>
+  <a href="{{ .RedirectTo }}?type=email&amp;token_hash={{ .TokenHash }}"
+    >Verify email</a
+  >
+</p>
+{{ end }}

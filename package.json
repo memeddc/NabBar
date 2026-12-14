@@ -17,7 +17,8 @@
     "test:rls": "supabase test db",
     "test:e2e": "playwright test",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "db:types": "node scripts/generate-db-types.mjs"
+    "db:types": "node scripts/generate-db-types.mjs",
+    "test:e2e:auth": "node scripts/test-auth-e2e.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.15",
