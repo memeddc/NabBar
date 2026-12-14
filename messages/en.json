@@ -1,0 +1,29 @@
+{
+  "foundation": {
+    "app": {
+      "name": "Nabung Bareng",
+      "shortName": "Vow",
+      "description": "Savings for couples."
+    },
+    "home": {
+      "title": "Savings for couples",
+      "description": "Two accounts. One future.",
+      "offlineLink": "View offline page",
+      "celebrate": "Milestone",
+      "statusTitle": "Status colors",
+      "success": "Success",
+      "warning": "Warning",
+      "danger": "Error"
+    },
+    "theme": {
+      "light": "Switch to light mode",
+      "dark": "Switch to dark mode",
+      "toggle": "Switch color theme"
+    },
+    "offline": {
+      "title": "You’re offline",
+      "description": "Check your connection, then try opening Nabung Bareng again.",
+      "retry": "Try again"
+    }
+  }
+}

@@ -83,8 +83,8 @@ config/tenants/{tenant}.ts       branding per tenant
 | Sebelum PR / akhir fase | `security-review` |
 
 ## Status singkat
-- Fase saat ini: **belum mulai** (mulai dari `phases/phase-00.md`).
-- Terakhir diperbarui: —
+- Fase saat ini: **00 — review**. Penerimaan di preview masih perlu diverifikasi.
+- Terakhir diperbarui: 2026-12-14.
 
 ## Gotchas (jebakan yang sudah ditemukan)
 - View Postgres secara default mem-bypass RLS. Selalu buat dengan `with (security_invoker = true)`.
@@ -93,4 +93,6 @@ config/tenants/{tenant}.ts       branding per tenant
 - Batas body request Vercel 4,5 MB → upload file langsung client → Supabase Storage, jangan lewat API route.
 - iOS hanya menerima Web Push jika PWA sudah di-install ke Home Screen (iOS 16.4+).
 - Vercel Cron di paket Hobby hanya harian → penjadwal pakai Supabase pg_cron + pg_net.
+- Integrasi `@serwist/next` memakai Webpack. Uji instalasi dan fallback offline dengan build produksi karena mode dev tidak mendaftarkan service worker.
+- Cloud dapat memblokir registry ECR Supabase. Bila perlu, pakai registry resmi Docker Hub dengan `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm exec supabase start`.
 - (tambahkan temuan baru di sini)
