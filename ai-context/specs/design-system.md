@@ -1,0 +1,91 @@
+# Design System
+
+## 1. Konsep: "Calm money, warm moments"
+Uang itu topik yang bikin tegang. Jadi tampilan dasar **tenang dan netral** (seperti buku catatan bersih), sedangkan momen pencapaian **hangat dan meriah** (confetti, maskot, warna amber).
+Bayangkan kafe minimalis: dinding krem, meja kayu, semuanya kalem — lalu barista berteriak riang saat pesananmu jadi. Tenang 95% waktu, meriah di 5% momen yang tepat.
+
+Prinsip:
+1. **Angka adalah pahlawan.** Nominal besar, jelas, angka tabular (digit sejajar), jarang ada hiasan di sekitarnya.
+2. **Satu aksi utama per layar.** Contoh: di Beranda, tombol utama adalah "+ Setor".
+3. **Bingkai "kita", bukan "aku vs kamu".** Kontribusi ditampilkan berdampingan dan setara, tanpa peringkat.
+4. **Tidak menghakimi.** Tidak ada merah besar karena "kurang menabung". Merah hanya untuk error & aksi destruktif.
+5. **Cepat dicatat.** Form muncul sebagai bottom sheet, field minimum, autofill dari OCR.
+
+## 2. Warna (token CSS variable, dipakai lewat Tailwind)
+Netral hangat (stone) + satu aksen hijau sage (pertumbuhan, tenang) + amber khusus perayaan.
+
+| Token | Light | Dark | Pakai untuk |
+|---|---|---|---|
+| `--background` | `#FAFAF9` | `#0C0A09` | latar halaman |
+| `--surface` | `#FFFFFF` | `#1C1917` | kartu, sheet |
+| `--surface-muted` | `#F5F5F4` | `#292524` | latar input, chip |
+| `--border` | `#E7E5E4` | `#2E2A27` | garis |
+| `--text` | `#1C1917` | `#FAFAF9` | teks utama |
+| `--text-muted` | `#57534E` | `#A8A29E` | teks sekunder (kontras ≥ 4.5:1) |
+| `--primary` | `#2F5D50` | `#7FB3A3` | tombol utama, progress, link |
+| `--primary-foreground` | `#FFFFFF` | `#0C0A09` | teks di atas primary |
+| `--primary-soft` | `#E6EFEC` | `#1E2E29` | latar highlight lembut |
+| `--celebrate` | `#D97706` | `#F59E0B` | streak, badge, confetti — JARANG dipakai |
+| `--danger` | `#B42318` | `#F97066` | error, hapus |
+| `--warning` | `#B54708` | `#FDB022` | DTI waspada, budget 80% |
+| `--person-a` | `#5B6B8C` | `#93A3C4` | anggota pertama di chart |
+| `--person-b` | `#B5694B` | `#E09A7E` | anggota kedua di chart |
+
+Warna grup tujuan (pilihan user, semua muted): `#2F5D50`, `#5B6B8C`, `#B5694B`, `#7A6A9E`, `#A07D2E`, `#3F7A8C`, `#8C5B6B`, `#6B7A3F`.
+Warna anggota sengaja tidak biru/pink supaya tidak terikat stereotip gender.
+Semua pasangan teks/latar wajib lolos WCAG AA (cek dengan alat kontras saat menambah token).
+
+## 3. Tipografi
+- Font: **Plus Jakarta Sans** (lewat `next/font`, subset latin + latin-ext). Fallback: `system-ui`. Untuk locale non-Latin nanti: Noto Sans (subset terkait).
+- Angka uang: `font-variant-numeric: tabular-nums` (kelas `tabular-nums`) supaya digit tidak "bergoyang" saat angka berubah.
+- Skala: `display 36/40 semibold` (total tabungan) · `h1 24/32` · `h2 20/28` · `h3 16/24 semibold` · `body 15/22` · `small 13/18` · `caption 12/16`.
+- Ukuran input minimal 16 px (mencegah auto-zoom di iOS).
+
+## 4. Spasi, radius, bayangan
+- Grid 4 px. Padding kartu 16 (mobile) / 20 (desktop). Jarak antarseksi 24.
+- Radius: kartu 16, input/tombol 12, chip 999.
+- Bayangan sangat halus: `0 1px 2px rgb(0 0 0 / .04), 0 1px 1px rgb(0 0 0 / .03)`. Dark mode: tanpa bayangan, pakai border.
+
+## 5. Layout responsif
+| Breakpoint | Navigasi | Konten |
+|---|---|---|
+| < 640 px (HP) | Bottom nav 5 item: Beranda · Riwayat · **[+] Setor** (tombol tengah menonjol) · Tujuan · Lainnya | 1 kolom, form di bottom sheet (vaul) |
+| 640–1023 px | Bottom nav | 2 kolom kartu di dashboard |
+| ≥ 1024 px | Sidebar kiri (ikon + label), tombol "+ Setor" di atas sidebar | max-width 1200, grid 12 kolom, form di dialog |
+
+- Safe area iOS: `padding-bottom: env(safe-area-inset-bottom)` di bottom nav.
+- Header: nama workspace + avatar pasangan + lonceng notifikasi + ikon mata (sembunyikan nominal).
+
+## 6. Komponen & pola
+- Basis shadcn/ui: Button, Card, Input, Select, Tabs, Dialog, Drawer (vaul), Progress, Skeleton, Badge, Avatar, Tooltip, Sonner toast, Slider (bobot SAW), Calendar.
+- **AmountText**: satu-satunya cara menampilkan uang; otomatis format locale, tabular-nums, menghormati mode sembunyi (`•••••`).
+- **AmountInput**: input sesuai locale, keyboard numerik (`inputMode="decimal"`), preview format.
+- **GoalCard**: ikon + nama + progress bar + "Rp X dari Rp Y" + estimasi tanggal.
+- **ConfidenceField**: field hasil OCR, latar kuning + teks "cek lagi" bila confidence rendah.
+- **EmptyState**: maskot + kalimat hangat + 1 tombol aksi.
+- **ConfirmDialog**: untuk aksi destruktif; hapus workspace butuh ketik nama.
+- Loading: skeleton (bukan spinner) untuk konten; spinner kecil hanya di tombol.
+- Optimistic update untuk tambah transaksi, rollback + toast bila gagal.
+- Toast: sukses singkat ("Tersimpan ✓"), error dengan saran tindakan.
+
+## 7. Motion
+- Library `motion`. Durasi 150–250 ms untuk UI biasa, easing `easeOut`.
+- Angka total "menghitung naik" (count-up) saat berubah, maks 600 ms.
+- Progress bar beranimasi mengisi saat pertama terlihat.
+- Perayaan (confetti, maskot melompat) hanya di momen gamifikasi; komponennya di-lazy-load.
+- `prefers-reduced-motion: reduce` → semua animasi diganti fade sederhana atau tanpa animasi.
+- Haptic `navigator.vibrate(30)` di Android saat simpan & perayaan (tidak ada di iOS, cukup diabaikan).
+
+## 8. Nada bahasa (copywriting)
+- id: pakai "kamu" dan "kalian", santai, hangat, singkat. en: casual, friendly, contractions.
+- Rayakan usaha, bukan nominal: "Setoran ke-12 bulan ini!" lebih baik daripada "Kamu nabung paling banyak!"
+- Kesalahan: jelaskan apa yang terjadi + langkah berikutnya. Contoh: "Fotonya kurang jelas, coba ambil ulang dengan cahaya lebih terang — atau isi manual."
+- Hindari: menyalahkan ("Kamu boros!"), jargon finansial tanpa penjelasan, tanda seru berlebihan di layar biasa.
+- Emoji: boleh di notifikasi & perayaan, maksimal 1–2; tidak di label form atau tombol.
+
+## 9. Aksesibilitas
+- Fokus terlihat (ring `--primary` 2 px offset 2).
+- Semua ikon tanpa teks punya `aria-label`.
+- Chart punya ringkasan teks (`<figcaption>` atau tabel tersembunyi untuk pembaca layar).
+- Warna tidak pernah satu-satunya pembawa makna (status DTI = warna + ikon + teks).
+- Target sentuh ≥ 44×44 px.
