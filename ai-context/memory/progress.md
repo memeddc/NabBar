@@ -1,7 +1,7 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–03 selesai. Berikutnya: 04 (belum dimulai).** 4 fase personal done, 53 todo; 8 fase komersial/produksi deferred.
-Implementasi fase 00–03 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (belum dimulai).** 5 fase personal done, 52 todo; 8 fase komersial/produksi deferred.
+Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
 
@@ -11,7 +11,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 01 | [Tampilan dasar dan tema](../phases/phase-01.md) | done | phase-01-theme-v2 | Pemeriksaan repo + audit bersih; light/dark pada 360/768/1280, persistensi, keyboard dan kontras lulus |
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
-| 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | todo | — | — |
+| 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
 | 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | todo | — | — |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
@@ -74,6 +74,23 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-22 — Fase 04 v2.2 selesai
+
+- Branch: phase-04-supabase-v2; commit/push setelah verifikasi sesuai instruksi pemilik. Selesai fase ini saja; tidak merge/deploy, membuat tabel/enum/bucket/job, seed, reset hosted atau menerapkan migration cloud. Fase 05 belum dimulai.
+- Selesai: Supabase CLI 3.7.0 dipin sebagai dev dependency, konfigurasi lokal minimal supabase/config.json, script start/stop/reset/test/lint/types lokal, dokumentasi akses cloud, server-only config dan checker API baca saja. server-only 0.0.1 dipakai langsung untuk guard modul server. Tidak memasang Supabase JS/SSR atau client admin karena belum ada request auth/data aplikasi yang memerlukannya.
+- Env: .env.example hanya berisi tiga variabel yang benar-benar dibaca: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY dan NEXT_PUBLIC_APP_URL. Pada awal sesi belum ada file env; pemilik kemudian mengisi env dengan nama SUPABASE_URL/PUBLISHABLE_KEY. Setelah izin eksplisit pemilik, agent hanya menyesuaikan dua nama itu dan menambahkan APP_URL lokal. Nilai credential tidak dicetak atau masuk Git; variabel lain tidak digunakan/dikirim checker.
+- Validasi menolak env kosong, URL non-origin/credential/query/path, HTTP non-loopback, secret key, service-role/legacy JWT. Error menyebut nama variabel/petunjuk setup, tanpa nilai/stack respons mentah. Checker tidak mengikuti redirect, memakai GET, timeout 10 detik, no-store dan tanpa cookie. Tidak ada fallback credential atau koneksi sukses palsu.
+- Koneksi hosted nyata lulus dengan publishable key dari env: GET /auth/v1/health = 200 (GoTrue); GET /rest/v1/__phase04_connection_probe__?select=id&limit=0 = 404/PGRST205 yang berarti tabel probe tidak ditemukan. Tidak membuat tabel probe dan tidak mengambil baris pengguna. Root OpenAPI /rest/v1/ sempat memberi 401 karena memang membutuhkan secret key; checker diperbaiki mengikuti panduan Supabase untuk probe publishable, tanpa beralih ke key privileged. Hanya PGRST205 yang diterima sebagai 404 yang diharapkan; 401/403/404 lain tetap gagal.
+- Probe tersebut membuktikan API project pada URL env dapat dijangkau dengan key yang dipakai; bukan bukti schema hosted kosong, akses ke tabel aplikasi, RLS, kredensial SQL migration atau kesamaan isi DB hosted dengan repo. Schema/migration v1 hosted tidak diinventaris atau diubah pada fase tanpa migration ini. Akses SQL/history harus diverifikasi sebelum fase yang benar-benar memigrasikan schema.
+- CLI lokal memakai project_id nabung-bareng-local, port API 54321/DB 54322, Postgres 17, hanya schema public dan auto_expose_new_tables:false. Seed, Studio/AI, SMTP, Storage, Realtime, Analytics dan Edge Runtime dimatikan sesuai pemakai saat ini. supabase config validate melaporkan valid/complete, errors=[] dan warnings=[] tanpa menghubungi cloud.
+- Wrapper lokal menolak semua argumen tambahan/target --remote, --linked, --db-url, --stack, --workdir dan --yes. Workdir/cwd diikat ke root repo; environment Supabase/PG/DB URL/approval/CLI override dibuang, Docker dipaksa ke socket lokal dan experimental stack dimatikan. Reset selalu tanpa seed. Tidak menyediakan script apply/reset cloud. Test/types gagal jelas saat belum ada migration, bukan menghasilkan tes hijau/tipe kosong; generated types baru ditulis atomik setelah CLI benar-benar sukses.
+- pnpm supabase:verify: 12 tes Node bawaan lulus, meliputi env kosong/invalid, larangan key privileged, origin aman, probe GET dan detail error yang disembunyikan, penolakan false positive HTTP, pembatas argumen CLI, socket/env lokal dan identitas config. Tes CLI env kosong secara nyata exit 1. Mock hanya dipakai untuk kasus gagal di suite; koneksi hosted diuji terpisah dan benar-benar lulus.
+- Verifikasi lulus: pnpm install --frozen-lockfile; pnpm db:config:check; pnpm supabase:verify; pnpm supabase:check (nyata); pnpm typecheck; pnpm lint (0 warning); pnpm format:check; pnpm build; pnpm i18n:check (21 kunci + 5 tes); pnpm pwa:check (4 tes); audit produksi dan semua dependency tanpa known vulnerabilities. CI ditambah supabase:verify dan db:config:check tanpa credential cloud/Docker. GitHub Actions belum diklaim dijalankan pada branch fitur.
+- Smoke aplikasi produksi lokal 127.0.0.1:3107: /en dan /id 200 dengan html lang/konten sesuai; manifest 200 dan standalone. Server uji dihentikan. Tidak mengubah UI atau kebijakan cache SW; pemeriksaan visual ulang N/A pada perubahan tooling/server ini. Pemindaian 30 file client build menemukan nol nilai credential privat dari env.
+- Batas runtime lokal: Docker tidak ditemukan/aktif di Windows pengujian; pnpm db:start:local berhenti dengan petunjuk Docker dan exit 1 sebelum menjalankan Supabase/cloud. Native runtime CLI belum mendukung Windows. Start/reset DB, lint database, pgTAP/RLS dan type generation nyata belum dijalankan. Belum ada schema aplikasi di repo v2, jadi tidak membuat migration/SQL test/tipe placeholder untuk memenuhi checklist. Bukti eksekusi DB menjadi wajib saat schema pertama dibuat; Docker adalah prasyarat lingkungan yang belum terpenuhi.
+- Review security: PASS untuk server-only, publishable-only/GET/no-store/no redirect, penyamaran error, guard target reset, ignore env/state CLI, audit dependency dan scan nilai privat pada client. SQL/RLS/grant per tabel/Storage/auth user/lifecycle: N/A karena tidak ada schema/fitur itu pada fase ini; schema cloud lama tidak dianggap aman hanya dari probe koneksi. Penerapan cloud tetap diblokir sampai hak SQL dan target/history diverifikasi.
+- Dokumentasi: README aplikasi + supabase/README.md, MEMORY dan ADR-026 diperbarui. Langkah berikutnya fase 05 atas instruksi baru, dengan prasyarat runtime DB/akses migration ditangani sebelum perubahan schema.
 
 ### 2026-12-22 — Fase 03 v2.2 selesai
 

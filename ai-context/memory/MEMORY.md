@@ -3,12 +3,13 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–03 **done**; fase berikutnya **04, todo**. Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, todo**. Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
 - Implementasi fase 02 selesai di branch phase-02-i18n-v2: /en dan /id, deteksi/pilihan bahasa, 18 kunci, checker ICU + lima tes di CI, 404 terjemahan. Pemeriksaan repo/audit, 13 smoke HTTP, dua bahasa/tiga lebar/dua tema serta persistensi lulus lokal.
-- Implementasi fase 03 selesai di branch phase-03-pwa-v2: manifest/ikon/metadata, Serwist dengan cache publik saja, offline en/id dan recovery lulus browser produksi. Dev terisolasi tanpa worker/cache. Android/iOS fisik belum diuji; fase 04 belum mulai.
+- Implementasi fase 03 selesai di branch phase-03-pwa-v2: manifest/ikon/metadata, Serwist dengan cache publik saja, offline en/id dan recovery lulus browser produksi. Dev terisolasi tanpa worker/cache. Android/iOS fisik belum diuji.
+- Implementasi fase 04 selesai di branch phase-04-supabase-v2: CLI/config lokal, guard perintah, server-only env, koneksi API hosted read-only dan 12 tes lulus. Docker belum tersedia; reset/RLS/lint DB/types nyata serta SQL cloud belum terverifikasi. Fase 05 belum mulai.
 - Hasil build/tes serta status fase 00–01 v1 hanya ada di [history-v1](history-v1.md); bukan bukti kondisi aplikasi baru.
 
 ## Produk dan batas scope
@@ -90,7 +91,7 @@ Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pe
 
 ## Prioritas terbaru — personal sebelum komersial
 
-Roadmap v2.2: 4 fase personal done (00–03), 53 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 04; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+Roadmap v2.2: 5 fase personal done (00–04), 52 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
 
 ## Gotcha fondasi yang diverifikasi pada fase 00
 
@@ -134,3 +135,12 @@ Remote terverifikasi origin = github.com/memeddc/NabBar. Baseline konteks/fase 0
 di-commit sebagai 8e69281; hasil fase berikutnya menggunakan commit terpisah setelah
 verifikasi. Gunakan pesan yang menjelaskan hasil, tanpa memasukkan env/generated
 worker, credential, helper pengujian sementara atau data pribadi.
+
+## Gotcha Supabase yang diverifikasi pada fase 04
+
+- CLI dipin 3.7.0. Format lokal supabase/config.json didukung CLI dan tervalidasi; v3 memakai --remote untuk hosted dan lokal sebagai default. Wrapper db:*:local tidak meneruskan argumen, memakai cwd/workdir repo serta Docker socket lokal; jangan menggantinya dengan command yang menerima URL/flag arbitrary.
+- Config server-only di lib/supabase/config.ts hanya membaca tiga env pada .env.example. Nama env pengguna disesuaikan ke NEXT_PUBLIC_SUPABASE_URL/PUBLISHABLE_KEY dengan izin eksplisit pemilik, APP_URL lokal ditambahkan; credential lain tidak diubah/digunakan. Jangan mencetak env atau menambahkan secret key ke client.
+- pnpm supabase:check menjalankan GET Auth health serta probe Data API select=id&limit=0. Root OpenAPI /rest/v1/ hanya menerima secret key pada layanan saat ini; jangan menggunakannya untuk menguji publishable key. Probe tabel yang tidak dibuat secara sengaja menghasilkan 404/PGRST205, bukan error koneksi. 401/403/404 lain harus gagal. Tidak membaca data atau mengklaim schema hosted kosong.
+- CI menjalankan supabase:verify (12 tes) dan db:config:check, tanpa memerlukan Docker/credential. Koneksi nyata diuji secara terpisah. Supabase JS/SSR/client auth/admin belum dibuat sebelum ada consumer fitur.
+- Docker tidak tersedia pada Windows pengujian; native runtime CLI tidak mendukung Windows. Start/reset DB/lint DB/pgTAP/types belum diuji nyata. Tidak ada migration aplikasi/seed/SQL test/database.types.ts di repo v2; script test/types menolak hasil kosong. Runtime DB dan tes schema harus siap sebelum fitur schema fase 05.
+- Koneksi API tidak memberi akses migration. Database hosted lama tetap ada; verifikasi project, hak SQL dan migration history sebelum mengubah schema. Tidak melakukan link/config push/db push/reset cloud pada fase 04. Panduan operasi ada di supabase/README.md dari root repo.
