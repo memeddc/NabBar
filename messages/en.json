@@ -26,5 +26,10 @@
     "title": "Page not found",
     "description": "The page you are looking for is not here.",
     "back": "Back to home"
+  },
+  "offline": {
+    "title": "You’re offline",
+    "description": "Reconnect to keep planning together.",
+    "retry": "Try again"
   }
 }

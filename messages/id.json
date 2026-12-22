@@ -26,5 +26,10 @@
     "title": "Halaman tidak ditemukan",
     "description": "Halaman yang kalian cari tidak ada di sini.",
     "back": "Kembali ke beranda"
+  },
+  "offline": {
+    "title": "Koneksi terputus",
+    "description": "Sambungkan kembali internet untuk melanjutkan rencana kalian.",
+    "retry": "Coba lagi"
   }
 }

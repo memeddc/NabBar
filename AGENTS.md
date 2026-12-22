@@ -10,3 +10,5 @@
 - Keputusan terbaru: tanpa OCR/AI. Gambar hanya lampiran, semua nominal/tanggal manual. Jangan menambahkan key/SDK/endpoint ekstraksi atau layanan/upgrade berbayar. Baca ai-context/specs/operating-budget.md (relatif root repo).
 
 - Prioritas terbaru: penggunaan pribadi dan testing lokal. Ikuti ai-context/specs/personal-testing.md (relatif root repo). Fase 27, 52–55, 59, 63–64 ditunda. Jangan membuat paywall/langganan, admin platform atau deployment publik sebelum tahap itu diminta; keamanan per fitur dan anggaran tetap berlaku.
+
+- Instruksi pemilik 2026-12-22: setelah setiap fase yang diminta selesai, lulus verifikasi dan progress diperbarui, buat commit dengan pesan Conventional Commits yang jelas lalu push branch fase ke origin. Otorisasi ini berlaku untuk fase berikutnya tanpa konfirmasi ulang. Jangan force-push, merge ke main atau deploy otomatis.

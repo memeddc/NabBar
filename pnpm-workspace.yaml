@@ -2,3 +2,6 @@
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
+
+overrides:
+  "@serwist/next>semver": 7.8.6

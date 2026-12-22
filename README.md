@@ -4,6 +4,7 @@ Fondasi aplikasi pribadi untuk merencanakan tabungan bersama. Fase 00 menyediaka
 Next.js App Router, TypeScript strict, halaman awal, lint, format, dan CI.
 Fase 01 menambahkan token Vow, font lokal Plus Jakarta Sans, serta pilihan tema.
 Fase 02 menyediakan Bahasa Indonesia dan Inggris melalui `/id` dan `/en`.
+Fase 03 menambahkan manifest PWA, ikon proyek dan fallback offline kedua bahasa.
 
 ## Menjalankan lokal
 
@@ -38,6 +39,7 @@ tambahan.
 
 ```sh
 pnpm i18n:check
+pnpm pwa:check
 pnpm typecheck
 pnpm lint
 pnpm format:check
@@ -71,8 +73,9 @@ batas pengujian dicatat di `ai-context/memory/progress.md`.
 ## Scope berikutnya
 
 Roadmap dan aturan pengerjaan berada di [ai-context/README.md](ai-context/README.md).
-Fase 00–02 selesai. Berikutnya fase 03 untuk PWA. Supabase, autentikasi, dan fitur
-keuangan dikerjakan pada fase masing-masing; OCR/AI tetap di luar scope.
+Fase 00–03 selesai. Berikutnya fase 04 untuk koneksi dan tooling Supabase.
+Autentikasi dan fitur keuangan dikerjakan pada fase masing-masing; OCR/AI tetap di
+luar scope.
 
 ## Menambah terjemahan
 
@@ -81,3 +84,36 @@ Tambahkan kunci nested di `messages/en.json` (sumber utama) serta padanannya di
 client. Nama parameter ICU dan tag rich text harus cocok, misalnya `{name}` atau
 `<br></br>`; kategori plural boleh berbeda sesuai bahasa. Jalankan
 `pnpm i18n:check` sebelum menyelesaikan perubahan.
+
+## PWA dan uji offline
+
+Build dan development memakai Webpack untuk integrasi Serwist. Service worker
+hanya didaftarkan pada build produksi. Aset JS/CSS/font, ikon dan dua halaman
+offline publik di-precache; HTML halaman aplikasi, API/auth, RSC dan respons data
+tetap memakai jaringan. Tidak ada penyimpanan atau sinkronisasi data finansial
+untuk pemakaian offline. pnpm pwa:check menjalankan empat tes batas cache.
+
+1. Jalankan pnpm build lalu pnpm start dan buka /id atau /en. Localhost adalah
+   secure context untuk uji desktop; penggunaan perangkat lain membutuhkan origin
+   HTTPS tepercaya yang dapat diakses perangkat, bukan alamat loopback komputer.
+2. Di DevTools Application, periksa manifest, ikon, worker activated dan scope /.
+   Cache Storage hanya boleh memuat dua dokumen offline dan aset publik di atas.
+3. Hentikan server lokal atau gunakan mode Offline pada DevTools, lalu navigasi
+   penuh/reload ke path /id/... atau /en/... yang belum dibuka. Harus muncul pesan
+   koneksi terputus dalam bahasa yang sesuai; request data tidak mendapat cache.
+4. Hidupkan server/koneksi dan tekan Coba lagi atau Try again. Homepage locale
+   harus tampil kembali, dengan tema tetap tersimpan.
+5. Untuk development gunakan origin/port berbeda dari produksi. Bila origin itu
+   pernah memasang worker produksi, unregister dan hapus cache aplikasi melalui
+   DevTools profil lokal tersebut sebelum menguji development. Menonaktifkan
+   registrasi tidak menghapus worker lama milik browser secara otomatis.
+
+Untuk instalasi Android, gunakan menu Install app atau Add to Home screen pada
+browser yang mendukung. Untuk iOS Safari gunakan Share lalu Add to Home Screen
+dan buka ikon dari Home Screen. Periksa tampil tanpa toolbar browser, ikon tidak
+terpotong, offline dan retry. Nama menu bergantung versi browser/perangkat.
+Lihat [panduan installability MDN](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
+
+Verifikasi sesi ini memakai browser desktop dan server lokal; instalasi standalone
+Android/iOS serta airplane mode pada perangkat fisik belum diuji. Tidak ada
+deployment/tunnel publik yang dibuat untuk melakukan pengujian tersebut.

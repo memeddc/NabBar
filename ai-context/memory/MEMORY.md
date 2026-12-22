@@ -3,11 +3,12 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–02 **done**; fase berikutnya **03, todo**. Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–03 **done**; fase berikutnya **04, todo**. Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
 - Implementasi fase 02 selesai di branch phase-02-i18n-v2: /en dan /id, deteksi/pilihan bahasa, 18 kunci, checker ICU + lima tes di CI, 404 terjemahan. Pemeriksaan repo/audit, 13 smoke HTTP, dua bahasa/tiga lebar/dua tema serta persistensi lulus lokal.
+- Implementasi fase 03 selesai di branch phase-03-pwa-v2: manifest/ikon/metadata, Serwist dengan cache publik saja, offline en/id dan recovery lulus browser produksi. Dev terisolasi tanpa worker/cache. Android/iOS fisik belum diuji; fase 04 belum mulai.
 - Hasil build/tes serta status fase 00–01 v1 hanya ada di [history-v1](history-v1.md); bukan bukti kondisi aplikasi baru.
 
 ## Produk dan batas scope
@@ -89,7 +90,7 @@ Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pe
 
 ## Prioritas terbaru — personal sebelum komersial
 
-Roadmap v2.2: 3 fase personal done (00–02), 54 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 03; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+Roadmap v2.2: 4 fase personal done (00–03), 53 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 04; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
 
 ## Gotcha fondasi yang diverifikasi pada fase 00
 
@@ -115,3 +116,21 @@ Roadmap v2.2: 3 fase personal done (00–02), 54 todo; 8 fase komersial/produksi
 - Tailwind untuk aria-current=page memakai aria-[current=page]:..., bukan aria-current-page yang tidak menghasilkan style. Sorotan aktif dan fokus sudah diuji browser.
 - Global 404 diaktifkan melalui experimental.globalNotFound untuk route di luar locale/matcher, fallback English; unknown route localized memakai catch-all+notFound. app/fonts/font.ts dibagi oleh kedua root yang benar-benar merender font.
 - Transitive next-intl membawa @swc/core/@parcel/watcher. pnpm-workspace.yaml allowBuilds:false untuk keduanya; optional fallback install script tidak dibutuhkan oleh build teruji dengan native prebuilt. Jangan mengaktifkan seluruh lifecycle scripts agar instalasi lewat.
+
+## Gotcha PWA yang diverifikasi pada fase 03
+
+- Build/dev kini Webpack untuk @serwist/next 9.6.0. outputFileTracingRoot memakai cwd; catatan Turbopack fase 00 hanya riwayat konfigurasi sebelumnya. Typegen mengaktifkan env TURBOPACK, sehingga integrasi dimatikan juga ketika flag itu ada; build produksi resmi tetap pnpm build --webpack lewat script.
+- Cache hanya dua halaman offline publik, ikon yang disebut eksplisit dan aset build JS/CSS/font. lib/pwa/cache-policy.ts digunakan build dan worker, diuji empat tes Node; jangan memakai defaultCache atau memasukkan HTML/RSC/API/auth ke precache. Worker generated tidak di-commit.
+- Offline fallback memilih /id untuk prefix /id, selain itu English; form retry melakukan navigasi dokumen penuh ke homepage locale agar bekerja tanpa fetch RSC. Reload otomatis saat online dinonaktifkan; pengguna menekan coba lagi. Prompt update/sync/push menunggu fase masing-masing.
+- Dev tidak melakukan registrasi. Jika memakai origin yang sebelumnya menjalankan produksi, hapus registrasi/cache lewat DevTools untuk profil lokal itu atau gunakan port berbeda. Jangan menganggap disable registrasi otomatis menghapus worker lama yang sudah terpasang.
+- Override @serwist/next>semver:7.8.6 menutup GHSA-rfgr-cjwv-66j6 pada pin upstream 7.8.5. Frozen install/build/audit bersih setelah override; pertahankan sampai upstream aman.
+- Browser: worker activated, 36 precache entry, hanya dua dokumen offline. Server mati memicu fallback kedua bahasa, data probe tetap gagal jaringan dan tidak ditambah ke cache; retry pulih sesudah server hidup. Responsif 12 kombinasi lulus. Instalasi Android/iOS dan airplane mode fisik belum diuji.
+
+## Kebiasaan Git yang diminta pemilik
+
+Instruksi pemilik 2026-12-22: setelah setiap fase yang diminta selesai, lulus verifikasi dan progress diperbarui, buat commit dengan pesan Conventional Commits yang jelas lalu push branch fase ke origin. Otorisasi ini berlaku untuk fase berikutnya tanpa konfirmasi ulang. Jangan force-push, merge ke main atau deploy otomatis.
+
+Remote terverifikasi origin = github.com/memeddc/NabBar. Baseline konteks/fase 00–02
+di-commit sebagai 8e69281; hasil fase berikutnya menggunakan commit terpisah setelah
+verifikasi. Gunakan pesan yang menjelaskan hasil, tanpa memasukkan env/generated
+worker, credential, helper pengujian sementara atau data pribadi.

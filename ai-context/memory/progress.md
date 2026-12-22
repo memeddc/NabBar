@@ -1,7 +1,7 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–02 selesai. Berikutnya: 03 (belum dimulai).** 3 fase personal done, 54 todo; 8 fase komersial/produksi deferred.
-Implementasi fase 00–02 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–03 selesai. Berikutnya: 04 (belum dimulai).** 4 fase personal done, 53 todo; 8 fase komersial/produksi deferred.
+Implementasi fase 00–03 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
 
@@ -10,7 +10,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 00 | [Repo minimal yang bisa dijalankan](../phases/phase-00.md) | done | phase-00-foundation-v2 | Frozen install, typecheck, lint, format, build, audit dan smoke HTTP lokal lulus |
 | 01 | [Tampilan dasar dan tema](../phases/phase-01.md) | done | phase-01-theme-v2 | Pemeriksaan repo + audit bersih; light/dark pada 360/768/1280, persistensi, keyboard dan kontras lulus |
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
-| 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | todo | — | — |
+| 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | todo | — | — |
 | 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | todo | — | — |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
@@ -74,6 +74,24 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-22 — Fase 03 v2.2 selesai
+
+- Branch: phase-03-pwa-v2. Pemilik mengotorisasi commit dan push ke GitHub setelah setiap fase. Baseline konteks + fase 00–02 yang sebelumnya belum di-commit disimpan terpisah sebagai 8e69281 (chore: checkpoint personal roadmap and phases 00-02); perubahan fase ini memakai commit feat(pwa): add manifest and offline navigation fallback. Tidak melakukan merge/deploy/migration atau lanjut fase 04.
+- Hasil: manifest id/scope/start_url root, display standalone, ikon PNG proyek 192/512, maskable 512 dan Apple 180 dengan sumber SVG simbol dua lingkaran. Tidak mengambil aset pihak ketiga atau layanan berbayar. Metadata nama aplikasi, Apple title/status bar/touch icon, mobile-web-app-capable dan theme-color tersedia pada en/id.
+- Serwist 9.6.0: @serwist/next untuk integrasi build, serwist untuk worker yang dibundel, @serwist/cli sebagai peer build yang diwajibkan versi ini. Build/dev memakai Webpack; typegen/Turbopack dan development menonaktifkan integrasi. Package ESM eksplisit untuk menjalankan tes TS dengan Node 24. Tidak memasang runner tes baru.
+- Precache dibatasi dua dokumen publik /en/offline dan /id/offline, empat PNG serta JS/CSS/font immutable di /_next/static. Allowlist dipakai saat transform build dan saat worker membaca manifest. Route normal memakai NetworkOnly; fallback hanya navigasi dokumen same-origin di luar /api dan /auth. Fetch API/auth/data/RSC/cross-origin tidak disimpan; tidak memakai defaultCache, runtime cache atau cacheOnNavigation.
+- Halaman offline en/id menerangkan koneksi terputus dan menyediakan form GET coba lagi ke homepage locale. Preferensi tema tetap dipakai. Tidak ada sinkronisasi/mutasi offline, push, background sync atau prompt update. Worker generated diabaikan Git/lint/format dan endpoint sw.js memakai no-store serta scope root.
+- Dependency review: semver 7.8.5 yang dipin @serwist/next terkena GHSA-rfgr-cjwv-66j6 (moderate). Override sempit @serwist/next>semver ke 7.8.6 menghapus temuan; kedua audit selanjutnya bersih. Jangan menghapus override sebelum dependency upstream memakai versi aman. Tidak ada lifecycle script baru yang diizinkan.
+- Pemeriksaan lokal lulus: frozen install, typecheck, lint 0 warning, format:check, build Webpack, i18n:check (21 kunci + 5 tes), pwa:check (4 tes kebijakan cache), audit produksi dan semua dependency tanpa known vulnerabilities. CI ditambah pwa:check; hasil GitHub Actions belum diklaim karena yang dikirim adalah branch fitur, tanpa PR/merge main.
+- Smoke HTTP produksi: 8 kelompok pemeriksaan lulus untuk manifest application/manifest+json, display/scope/start_url/id, signature/ukuran/MIME empat PNG, JavaScript worker/no-store/scope, metadata dan dokumen offline kedua locale. Uji HTTP tidak dianggap bukti worker aktif; browser diuji terpisah.
+- Browser produksi 127.0.0.1:3107: registrasi /sw.js scope / berstatus activated dan mengontrol tab. Cache berisi 36 entry, hanya HTML /id/offline dan /en/offline; sisanya aset statis/font/ikon. Setelah probe JSON sintetis 200, RSC 200 serta endpoint API/auth 404, entry tetap 36 dan tidak ada path data/halaman aplikasi di cache. Endpoint API/auth belum memiliki backend; tes ini bukan klaim auth/integrasi Supabase lulus.
+- Server produksi benar-benar dihentikan: navigasi ke path baru /id/connection-test dan /en/connection-test menampilkan fallback lokal dalam bahasa yang sesuai, dengan CSS/font dan tema gelap tetap berfungsi. Keempat probe JSON/RSC/API/auth gagal melalui jaringan, bukan mendapat respons offline tersimpan; cache tetap 36 dengan hanya dua dokumen offline. Setelah server hidup, tombol Try again kembali ke /en dan probe jaringan kembali merespons, cache tidak bertambah. Ini uji origin tidak terjangkau, bukan emulasi airplane mode perangkat fisik.
+- UI offline diperiksa visual pada 12 kombinasi en/id × light/dark × 360/768/1280, dengan lebar aktual diverifikasi dari DOM. Tidak ada overflow; tombol 44 px tinggi, fokus keyboard terlihat. Token kontras yang sudah diverifikasi tetap dipakai, tanpa animasi baru; CSS reduced-motion tetap tersedia. Console sebelum simulasi kegagalan jaringan tanpa error/warning. Error fetch saat origin mati memang bagian uji.
+- Development diuji pada salinan source terisolasi dengan dependency yang sama di 127.0.0.1:3108, karena server pengguna port 3000 sedang aktif dan tidak dihentikan. Log Serwist is disabled; browser setelah homepage terhidrasi menunjukkan controller null, registrasi [] dan cache []. Server uji produksi/development dihentikan; helper HTML/JSON sementara di public dihapus sebelum commit.
+- Batas perangkat: Android/iOS fisik tidak tersedia, sehingga instalasi/launch standalone dan airplane mode pada perangkat tersebut belum diuji. Panduan install dan pemeriksaan lanjutan ada di README. Manifest valid dan worker aktif bukan klaim kelulusan Lighthouse/performa atau kesiapan deployment publik.
+- Review security: PASS untuk precache allowlist, network-only data, tanpa secret/env di diff, dependency terpakai/audit bersih dan helper pengujian tidak dikirim. RLS/Storage/auth user/keuangan/admin/push/logout: N/A karena belum ada fiturnya; kontrol tersebut tetap wajib pada fase terkait. Tidak ada reset cloud atau biaya tambahan.
+- ADR-025 mencatat batas cache/build/offline; instruksi auto commit/push disimpan di AGENTS dan MEMORY. Berhenti pada fase 03; fase 04 belum dimulai.
 
 ### 2026-12-22 — Fase 02 v2.2 selesai
 

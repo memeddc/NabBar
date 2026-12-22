@@ -51,8 +51,10 @@ Instruksi pemilik menentukan scope. PRD menetapkan kebutuhan; spesifikasi meneta
 
 Keamanan fitur yang sudah tersedia wajib lengkap. Penundaan implementasi fitur masa depan bukan izin menunda keamanan fitur saat ini. Detail keputusan baru dicatat di ADR; pertanyaan hanya untuk ambiguitas yang benar-benar menghalangi pekerjaan.
 
-Fase 00–02 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; berikutnya fase 03, belum dimulai. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–02.
+Fase 00–03 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; berikutnya fase 04, belum dimulai. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–03.
 
 ## Scope terbaru dan biaya
 
 OCR/AI dinonaktifkan sepenuhnya dari scope aktif. Tidak ada SDK/key/provider/endpoint ekstraksi, confidence atau kuota OCR. Gunakan [image-upload](skills/image-upload/SKILL.md) untuk foto bukti dengan isian manual. Agent tidak boleh menambah biaya API, subscription vendor atau auto-upgrade; ikuti [anggaran operasi](specs/operating-budget.md). Paket Free/Pro untuk pengguna tetap rencana bisnis produk, bukan kewajiban berlangganan layanan pihak ketiga.
+
+Instruksi Git terbaru: setelah setiap fase selesai dan diverifikasi, perbarui progress, commit dengan pesan rapi dan push branch fase ke origin. Otorisasi pemilik berlaku untuk fase berikutnya; tidak berarti merge main atau deployment otomatis.
