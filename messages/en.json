@@ -1,0 +1,30 @@
+{
+  "app": {
+    "brand": "Nabung Bareng",
+    "description": "A space to plan your savings together."
+  },
+  "home": {
+    "eyebrow": "A space for two",
+    "title": "Big plans.<br></br>Small steps, together.",
+    "description": "A space to plan your savings together. One small step at a time, at your own pace.",
+    "footer": "One small step, for something bigger."
+  },
+  "appearance": {
+    "title": "Make yourself comfortable",
+    "description": "Choose light, dark, or follow your device settings.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "saved": "Your appearance preference is saved on this device."
+  },
+  "language": {
+    "label": "Language",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for is not here.",
+    "back": "Back to home"
+  }
+}

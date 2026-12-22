@@ -1,39 +1,34 @@
-# Fase 14 — Polish PWA, Aksesibilitas, Performa, Audit Keamanan, Rilis Produksi
+# Fase 14 — Rekening milik anggota
 
-## Tujuan
-Dari "jalan" menjadi "siap dijual": cepat, bisa di-install, aksesibel, lolos audit keamanan, dan hidup di produksi.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §8 · `specs/security.md` (seluruhnya) · skill `security-review`, `ui-components`.
+Hasil: Nomor rekening hanya 4 digit, tanpa field nomor lengkap.
+Prasyarat: [13](phase-13.md)
 
-## Tugas
-**PWA**
-1. (PWA dasar sudah ada sejak fase 00.) Lengkapi Serwist: runtime cache font/gambar statis, halaman offline final dengan maskot `sleepy`, update prompt "Versi baru tersedia"; verifikasi ulang data & API tetap network-only.
-2. Manifest final: ikon desain final 192/512/maskable, screenshot untuk install UI, shortcuts "Setor" & "Snapshot", splash iOS.
-3. Tombol/prompt install yang sopan (muncul setelah 2 kunjungan atau setelah setoran pertama).
-4. Saat logout: hapus runtime cache.
+## Baca seperlunya
 
-**Kualitas**
-5. Lighthouse mobile: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, PWA lulus — untuk landing, login, dashboard.
-6. Audit a11y dengan axe (Playwright) di semua halaman utama → 0 pelanggaran serius.
-7. Bundle: analisa, lazy-load chart, perayaan, export UI; JS awal dashboard < 200 KB gzip.
+- [PRD](../prd/PRD.md): ACC-01–03.
+- Spesifikasi: [database.md](../specs/database.md) bank_accounts.
+- Spesifikasi: [rbac.md](../specs/rbac.md) §2.
+- Skill: [supabase-db](../skills/supabase-db/SKILL.md).
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
+- Skill: [money-and-i18n](../skills/money-and-i18n/SKILL.md).
+- Skill: [ui-components](../skills/ui-components/SKILL.md).
 
-**Keamanan**
-8. Jalankan `security-review` pada seluruh codebase (bukan hanya diff) + uji manual F di skill.
-9. Tes penetrasi ringan: OWASP ZAP baseline scan ke staging; perbaiki temuan medium ke atas.
-10. Verifikasi header di produksi (securityheaders.com target A).
-11. Supabase produksi: PITR aktif, leaked password protection aktif, SMTP kustom (agar email tidak masuk spam & tidak kena limit), redirect URL hanya domain produksi, Security & Performance Advisor bersih.
+## Kerjakan
 
-**Legal & rilis**
-12. Halaman kebijakan privasi & syarat layanan (en/id), tautan di footer & register (checkbox setuju).
-13. Hapus akun & export data pribadi di Pengaturan (PRD AUTH-06).
-14. Setup produksi: Vercel Pro, domain, env Production terpisah dari Preview, pg_cron & Vault di produksi, VAPID produksi.
-15. Monitoring: error tracking tanpa PII (mis. Sentry dengan scrubbing), uptime check.
-16. README final: setup, env, deploy, tambah tenant, runbook insiden singkat (rotasi key, cabut sesi).
+1. Buat bank_accounts, constraint mata uang workspace, pemilik dari auth.uid(), kolom immutable, RLS, dan audit.
+2. Buat tambah/edit/nonaktifkan rekening sendiri: bank, label, 4 digit terakhir, saldo awal dan tanggal.
+3. Pakai helper money yang sudah ada; anggota boleh membaca bersama, hanya pemilik owner/partner boleh mutasi.
 
-## Acceptance criteria
-- [ ] Skor Lighthouse tercapai (lampirkan screenshot di PR).
-- [ ] 0 temuan high/critical dari audit & ZAP.
-- [ ] Aplikasi bisa di-install di Android & iOS, offline menampilkan halaman offline (bukan error).
-- [ ] Alur lengkap di produksi: daftar → undang pasangan → setor via foto → snapshot → dashboard → KPR → push diterima.
-- [ ] `memory/progress.md` semua fase `done`.
+## Selesai jika
+
+- [ ] Nomor rekening hanya 4 digit, tanpa field nomor lengkap.
+- [ ] Partner tidak mengubah rekening owner; viewer hanya membaca.
+- [ ] Rekening nonaktif tidak ditawarkan untuk transaksi baru; saldo/currency valid.
+
+Verifikasi khusus: Tes RLS, pemalsuan owner/workspace/currency, serta form rekening.
+
+Di luar fase: Transaksi, impor bank, daftar bank multi-negara yang belum diperlukan.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

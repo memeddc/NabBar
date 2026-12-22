@@ -1,5 +1,10 @@
 # Spesifikasi RBAC
 
+## 0. Cara memakai spesifikasi pada roadmap v2.2
+
+Dokumen ini adalah kontrak produk akhir, bukan instruksi membangun semua bagian sekarang. Alokasi dan urutan aktif ada di [overview](../phases/00-overview.md). Buat hanya bagian yang langsung dipakai fitur berjalan; kontrol keamanan untuk bagian itu harus lengkap sejak awal. Jangan membuat stub, helper, tabel atau UI masa depan supaya dokumen tampak sudah terimplementasi.
+
+
 ## 1. Dua level peran
 1. **Peran workspace** — berlaku di dalam satu workspace: `owner`, `partner`, `viewer`.
 2. **Peran platform** — di atas semua workspace: `platform_admin` (Toto / tim support).
@@ -48,7 +53,7 @@ Legenda: ✅ boleh · 🔸 hanya milik sendiri · ❌ tidak · 🕑 hanya saat s
 | Lapis | Tempat | Tujuan |
 |---|---|---|
 | 1. Database (RLS + RPC) | `supabase/migrations` | Pertahanan terakhir. Walaupun UI dan server bocor, DB menolak. |
-| 2. Server | `lib/auth/guard.ts` (`requireUser`, `requireMember(ws, roles)`, `requireAdmin`) dipanggil di awal setiap server action / route handler | Error jelas + mencegah kerja sia-sia (mis. memanggil OCR berbayar untuk user tanpa hak). |
+| 2. Server | `lib/auth/guard.ts` (`requireUser`, `requireMember(ws, roles)`, `requireAdmin`) dipanggil di awal setiap server action / route handler | Error jelas + mencegah kerja sia-sia (mis. menerbitkan token upload untuk user tanpa hak). |
 | 3. UI | hook `usePermissions()` menyembunyikan tombol | Kenyamanan saja. **Tidak pernah dianggap pengaman.** |
 
 Sumber aturan tunggal untuk lapis 2 & 3: `lib/auth/permissions.ts` berisi peta `action → roles` yang mencerminkan tabel di atas. Lapis 1 ditulis ulang di SQL dan diuji dengan tes RLS.
@@ -60,3 +65,11 @@ Untuk setiap tabel, dengan 3 user (owner A, partner A, user B dari workspace lai
 - Viewer tidak bisa insert/update/delete apa pun.
 - Partner tidak bisa memanggil `change_member_role` / `create_invite`.
 - Admin tanpa grant tidak bisa select data keuangan; dengan grant bisa select tapi tidak bisa mengubah.
+
+## 6. Penerapan bertahap v2.2
+
+Role/guard anggota muncul fase 10, undangan 12, pengelolaan anggota 13. Tabel admin dan guard MFA baru 52; policy support baru 55. Sebelumnya admin tidak mempunyai jalur akses finansial dan tidak perlu helper return-false. Peta action → roles hanya berisi aksi yang benar-benar tersedia; UI izin tidak pernah menggantikan otorisasi server/RLS. Batas anggota awal memakai Free: 2 owner/partner + 1 viewer; Pro 3 viewer mengikuti §9 PRD.
+
+## 7. Jalur personal
+
+Izin owner/partner/viewer tetap berlaku penuh. Pembatasan fitur menurut paket dan seluruh jalur admin/support adalah tahap komersial yang ditunda. Pengguna pribadi yang sah dapat menguji semua fitur personal tanpa membayar; jangan mengubah role, menyuntikkan status Pro atau melewati RLS agar fitur terbuka. Batas anggota teknis dipisahkan dari entitlement harga.

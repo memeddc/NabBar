@@ -21,11 +21,15 @@ Keputusan baru ditambahkan di bawah dengan nomor berikutnya. Keputusan lama yang
 - **Konsekuensi:** semua konversi lewat `lib/money`. Satu workspace = satu `base_currency` (multi-currency per rekening masih backlog).
 
 ## ADR-004 — SaaS multi-tenant: 1 DB bersama, isolasi per workspace
+
+Status: isolasi workspace tetap berlaku; resolver/dedicated white-label ditunda dan digantikan ADR-018.
 - **Keputusan:** semua pasangan di satu project Supabase, dipisah `workspace_id` + RLS. Kode disiapkan untuk tenant dedicated (white-label) lewat `lib/tenant`.
 - **Alasan:** biaya rendah, update sekali untuk semua, tetap terbuka jalan ke B2B.
 - **Konsekuensi:** bug RLS = kebocoran lintas pasangan → tes RLS lintas workspace wajib. Tidak boleh ada akses `process.env.NEXT_PUBLIC_SUPABASE_*` di luar `lib/tenant`.
 
 ## ADR-005 — OCR memakai model vision LLM, bukan Tesseract
+
+Status: DIBATALKAN sepenuhnya oleh ADR-020 atas instruksi pemilik. Teks di bawah hanya riwayat; jangan diimplementasikan.
 - **Keputusan:** `/api/ocr` memanggil model vision (provider via env `OCR_PROVIDER`) dengan output JSON terstruktur.
 - **Alasan:** screenshot m-banking punya font kecil dan format angka lokal; Tesseract sering salah baca titik/koma.
 - **Konsekuensi:** ada biaya per gambar → rate limit + kuota per paket. Output tidak tepercaya → validasi + konfirmasi user.
@@ -74,3 +78,63 @@ Keputusan baru ditambahkan di bawah dengan nomor berikutnya. Keputusan lama yang
 - **Konteks:** Sesi dan tautan auth perlu bekerja di en dan id tanpa memberi JavaScript browser akses ke token sesi.
 - **Keputusan:** Supabase SSR menyimpan sesi dalam cookie HttpOnly, Secure, dan SameSite=Lax. Proxy menyegarkan sesi dan memberi nonce CSP per respons. Halaman konfirmasi dan reset menukar token email lewat POST dari origin aplikasi yang dikonfigurasi.
 - **Konsekuensi:** Browser client hanya memakai konfigurasi publik tanpa sesi. Tautan email tidak dikonsumsi ketika halaman dibuka oleh pemindai tautan. Akses workspace dan admin tetap ditolak sampai skema dan kebijakan terkait tersedia.
+
+## ADR-017 — Restart dan satu hasil per fase (2026-12-22)
+
+- Konteks: pemilik menghapus kode aplikasi lama dan meminta prompt lebih kecil agar agent menyelesaikan fitur lebih baik dan kode tetap bersih.
+- Keputusan: roadmap v2 fase 00–65 menggantikan urutan 00–14 v1. Seluruh status implementasi v2 todo; hasil v1 diarsipkan sebagai sejarah. Satu fase membangun satu hasil termasuk lapisan keamanan dan tesnya.
+- Konsekuensi: spesifikasi akhir tetap kontrak, tetapi tabel/enum/RPC/job muncul bersama fitur pertama yang memakainya. Tidak ada migration fondasi yang membuat semua domain, reminder saat signup awal, atau subscription sebelum fitur paket. Aturan selesai mengikuti kemampuan repo yang sudah ada; tidak ada test/script kosong.
+- Batas: restart kode/roadmap tidak berarti reset hosted DB, hapus credential atau menimpa migration terapan. Sesi perencanaan ini tidak menjalankan fase 00 atau migration cloud.
+
+## ADR-018 — Satu deployment, dependency saat dipakai (2026-12-22)
+
+- Menggantikan bagian kesiapan white-label langsung pada ADR-004 serta kewajiban memasang seluruh stack UI sejak fondasi.
+- Keputusan: satu project Supabase dengan isolasi workspace dan satu branding Vow. Konfigurasi env terpusat di lib/supabase/config.ts, bukan resolver tenant. White-label tetap backlog.
+- Konsekuensi: framework inti/keamanan tetap; RHF, Drawer, toast, motion, chart, admin client, test runner dan export library ditambahkan ketika ada consumer nyata. Form native sederhana boleh dipakai. Tidak ada folder placeholder, adapter generik, no-op hook atau menu segera hadir.
+
+## ADR-019 — Kesiapan berbayar dan satu provider OCR (2026-12-22)
+
+Status: bagian OCR dibatalkan ADR-020; bagian kesiapan paket produk tetap berlaku.
+
+- Konteks: arah produk PWA berbayar tetap dipertahankan, tetapi integrasi biaya tidak perlu membebani fondasi.
+- Keputusan: hak Free/Pro dan kuota hadir sebelum OCR/export. Checkout otomatis menunggu harga, pasar dan satu provider yang disetujui; admin dapat mengubah paket manual lewat jalur terotorisasi pada fasenya.
+- OCR memakai satu provider vision yang dipilih saat implementasi. Interface/registry multi-provider dibuat hanya setelah ada kebutuhan kedua yang disetujui. Menggantikan kebutuhan provider selection berlapis sejak awal pada ADR-005.
+- Konsekuensi: tidak mengarang harga, provider, credential, status pembayaran atau keberhasilan integrasi. Public/publishable key tidak dianggap credential SQL migration.
+
+## ADR-020 — Gambar sebagai bukti, tanpa OCR dan tanpa biaya tambahan (2026-12-22)
+
+- Instruksi pemilik: tidak menginginkan OCR/cost; cukup upload gambar bukti. Menggantikan ADR-005 dan bagian OCR ADR-019, serta pemetaan 66 fase pada ADR-017.
+- Keputusan: nominal/tanggal/rekening/deskripsi manual. Gambar transfer/saldo/struk hanya lampiran privat; tidak ada OCR lokal/cloud, AI, API key/SDK/endpoint ekstraksi, confidence, hasil/metric/kuota pemrosesan atau toggle aktivasi.
+- Roadmap v2.1 memiliki 65 fase 00–64. Bekas fase OCR transfer dihapus; bekas OCR saldo dan struk menjadi bukti gambar manual. Nomor 30 ke atas bergeser satu; gunakan overview/progress terbaru. Semua implementasi tetap todo mulai 00.
+- Anggaran layanan tambahan 0: tidak membeli paket/resource atau mengaktifkan upgrade/per-call API. Quota storage/traffic harus dicek nyata dan dibatasi, bukan diasumsikan gratis tanpa batas. Jika kebutuhan/kontrol wajib tidak terpenuhi, catat blocked tanpa melemahkan keamanan.
+- Scope bisnis Free/Pro tetap rencana monetisasi produk, terpisah dari belanja vendor. Tidak ada perubahan credential, pembelian layanan atau migration hosted pada sesi dokumen ini.
+
+## ADR-021 — Penggunaan pribadi dan testing sebelum komersial (2026-12-22)
+
+- Instruksi pemilik: pakai sendiri dan testing semua dahulu; kualitas siap dijual/deploy menyusul.
+- Roadmap v2.2 mempertahankan nomor 00–64. Jalur personal 57 fase aktif; paket 27, admin 52–55, legal publik 59, audit produksi 63 dan deployment 64 ditunda. Ini menggantikan kewajiban billing terlebih dahulu pada ADR-019 untuk fitur pribadi.
+- Fitur personal termasuk gambar bukti, KPR, rencana nikah, split bill, notifikasi/gamifikasi, laporan dan lifecycle data tidak memerlukan subscription, paywall, mode bypass, atau fake Pro. Guard workspace/role dan batas sumber daya tetap nyata.
+- Lingkungan utama lokal; backend testing yang sudah diotorisasi boleh dipakai. Tidak ada provisioning berbayar atau deployment publik otomatis. Keterbatasan fasilitas vendor/perangkat dicatat jujur, sedangkan gate produksi diselesaikan ketika tahap itu diminta.
+- Keamanan per fitur, tanpa OCR, data manual, clean code bertahap, credential privat dan anggaran tambahan 0 tetap berlaku. Implementasi berikutnya masih fase 00; sesi ini hanya mengubah konteks.
+
+## ADR-022 — Fondasi v2 minimal dan instruksi agent tetap (2026-12-22)
+
+- Keputusan: fase 00 hanya memasang Next/React/React DOM serta type/compiler/lint/format yang dipakai. Aplikasi root App Router tanpa src, tanpa CSS framework/data/backend/placeholder fitur. Node/pnpm dipin, dependency exact dan lockfile direproduksi.
+- Turbopack bawaan Next digunakan sekarang, dengan root eksplisit pada cwd proyek; kebutuhan integrasi Serwist/webpack baru dievaluasi pada fase 03. Keputusan PWA v1 ADR-015 tidak memaksa memasang konfigurasi PWA sebelum fasenya.
+- allowJs:false menstabilkan typegen dan format; agentRules:false serta agentUpgrade:false mencegah CLI menulis ulang instruksi milik proyek. Audit dependency tetap berjalan di CI, terpisah dari reminder upgrade agent.
+- Server development/start default loopback; CI melakukan pemeriksaan saja. Tidak ada layanan berbayar, env credential, Supabase, migration atau deployment pada fase ini.
+
+## ADR-023 — Tema dengan kontrol native dan font lokal (2026-12-22)
+
+- Keputusan: fase 01 menggunakan Tailwind 4 dan next-themes untuk token Vow/light/dark/system. Halaman awal Server Component; ThemeProvider/ThemePicker menjadi batas client yang diperlukan. Preferensi tema non-sensitif disimpan per perangkat dengan key khusus aplikasi.
+- Pilihan tema adalah radio native dalam fieldset, sehingga label, checked state dan keyboard tetap semantik. Tidak memasang Button/Card, paket ikon, motion atau katalog shadcn sebelum dibutuhkan.
+- Plus Jakarta Sans variable dipakai lewat next/font/local, dengan aset dan lisensi OFL dari riwayat repo. Ini memenuhi tipografi tanpa request font eksternal saat build/runtime dan tanpa biaya layanan tambahan. Aset yang digunakan ulang tidak mengembalikan arsitektur aplikasi v1.
+- Konsekuensi: token masa depan ditambahkan saat ada pemakai; teks halaman/picker dipindahkan ke next-intl pada fase 02. Sistem mengikuti preferensi perangkat, tetapi pilihan tema tidak disinkronkan antarakun/perangkat.
+
+## ADR-024 — Routing dua bahasa, preferensi dan checker ICU (2026-12-22)
+
+- Keputusan: next-intl mengelola prefix /en dan /id, deteksi browser serta cookie NABUNG_LOCALE (sameSite:lax, maxAge satu tahun). Urutan resolusi: URL → cookie → Accept-Language → English. Belum menyimpan profil karena fitur akun/profil belum dibuat. Tema memakai key fase 01 yang sama sehingga perpindahan bahasa tidak menghapus preferensi.
+- Root layout berpindah ke [locale], divalidasi allowlist, dengan html lang dinamis. next/root-params yang tersedia pada Next 16.5.3 dipakai untuk request config; generateStaticParams menghasilkan dua homepage statis. Import messages eksplisit hanya en/id. Provider client hanya membawa namespace appearance yang dikonsumsi.
+- Semua teks saat ini termasuk metadata dan 404 diterjemahkan. Catch-all localized memanggil notFound; globalNotFound menangani request di luar locale/matcher dengan fallback English. Ini melengkapi 404 bawaan yang sebelumnya belum diterjemahkan, bukan membuat fitur domain baru.
+- pnpm i18n:check memvalidasi kesamaan key nested, bentuk leaf string, syntax ICU serta identitas/tipe parameter dan tag secara AST. Kategori plural tidak dipaksa sama lintas bahasa. Parser FormatJS dipakai sebagai dev dependency; fixture diuji Node bawaan termasuk exit code CLI dan kegagalan key hilang. CI menjalankannya sebelum pemeriksaan aplikasi.
+- Konsekuensi: English menjadi sumber kunci/fallback locale, sedangkan terjemahan tidak lengkap menggagalkan CI. Helper uang/tanggal/regional menunggu consumer fitur, tanpa menambah konfigurasi negara atau data contoh sekarang. Native fallback install scripts transitive next-intl dinonaktifkan eksplisit; build Windows lokal terbukti memakai paket prebuilt.

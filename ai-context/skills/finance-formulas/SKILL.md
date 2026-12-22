@@ -5,6 +5,11 @@ description: Rumus keuangan Nabung Bareng — KPR anuitas fixed→floating, amor
 
 # Finance Formulas
 
+## Scope v2.2
+
+Implementasikan hanya rumus yang dipakai fase berjalan: estimasi tujuan pada dashboard 21, rekonsiliasi 24–25, rencana tabungan 26, KPR 30, kesiapan DP/tunda 32, SAW 33, ringkasan nikah 35 dan split/settlement 36–38. Jangan membuat seluruh lib/finance pada satu fase. Setiap fungsi punya consumer nyata dan tes hitung manual/edge case; coverage ketat berlaku pada fungsi yang sudah diimplementasikan, bukan alasan menambah kode masa depan.
+
+
 Semua di `lib/finance/*.ts` sebagai **pure function** (tanpa I/O, tanpa Date.now() — tanggal dikirim sebagai argumen) + test Vitest dengan contoh hitungan tangan. Uang masuk & keluar sebagai `bigint` minor unit; perhitungan internal boleh `number`, pembulatan ke minor unit hanya di akhir (`Math.round`).
 Setiap hasil yang disimpan memiliki `calcVersion` agar skenario lama tetap bisa dijelaskan bila rumus berubah.
 

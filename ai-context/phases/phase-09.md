@@ -1,21 +1,33 @@
-# Fase 09 — Rencana Pernikahan
+# Fase 09 — Avatar privat
 
-## Tujuan
-Pasangan merencanakan biaya pernikahan komponen demi komponen dan tahu berapa yang harus ditabung tiap bulan sampai hari H.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §7.11 PLAN · skill `finance-formulas` §6 · `specs/database.md` event_plans.
+Hasil: Avatar baru bisa dipasang dan diganti tanpa membuka bucket ke publik.
+Prasyarat: [08](phase-08.md)
 
-## Tugas
-1. Migration `event_plans`, `event_plan_items` + RLS (owner/partner tulis, semua anggota baca) + log.
-2. Template komponen per locale di `config/plan-templates/wedding.{en,id}.ts` (nama, kategori, urutan).
-3. Buat rencana: nama, tanggal acara, pilih komponen dari template (centang), kontribusi lain; otomatis membuat atau menautkan grup tabungan.
-4. Halaman rencana: ringkasan (estimasi, aktual, dibayar, sisa kebutuhan, setoran/bulan sampai hari H, hitung mundur hari), daftar komponen per kategori dengan status chip (todo/booked/paid), edit inline nominal, vendor, jatuh tempo.
-5. Timeline jatuh tempo (urut tanggal, tanda lewat jatuh tempo).
-6. Arsitektur generik: `type` rencana + template terdaftar di satu registry agar tipe lain mudah ditambah.
+## Baca seperlunya
 
-## Acceptance criteria
-- [ ] Membuat rencana dari template id menghasilkan komponen bahasa Indonesia; en menghasilkan versi Inggris.
-- [ ] Setoran/bulan berubah saat estimasi atau kontribusi lain diubah.
-- [ ] Grup tertaut menampilkan target = sisa kebutuhan.
-- [ ] Test unit perhitungan ringkasan.
+- [PRD](../prd/PRD.md): AUTH-05.
+- Spesifikasi: [database.md](../specs/database.md) §6 avatars.
+- Spesifikasi: [security.md](../specs/security.md) §2 Storage.
+- Skill: [supabase-db](../skills/supabase-db/SKILL.md).
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
+- Skill: [ui-components](../skills/ui-components/SKILL.md).
+
+## Kerjakan
+
+1. Buat bucket avatars privat, batas 1 MB dan MIME gambar, serta path milik user.
+2. Re-encode gambar untuk membuang EXIF, upload langsung dengan mekanisme autentikasi yang sesuai cookie server.
+3. Simpan avatar_path dan tampilkan via signed URL maksimal 60 detik; hapus file pengganti dengan Storage API.
+
+## Selesai jika
+
+- [ ] Avatar baru bisa dipasang dan diganti tanpa membuka bucket ke publik.
+- [ ] User tidak membaca/menulis folder user lain; file berlebih/non-gambar ditolak.
+- [ ] Tidak ada sesi browser persisten atau service key di client.
+
+Verifikasi khusus: Uji upload nyata, isolasi folder, tipe/ukuran, dan alur penggantian.
+
+Di luar fase: Berbagi avatar dengan pasangan sebelum membership tersedia dan OCR.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

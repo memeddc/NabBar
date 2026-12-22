@@ -1,5 +1,10 @@
 # Spesifikasi Notifikasi & Gamifikasi
 
+## 0. Cara memakai spesifikasi pada roadmap v2.2
+
+Dokumen ini adalah kontrak produk akhir, bukan instruksi membangun semua bagian sekarang. Alokasi dan urutan aktif ada di [overview](../phases/00-overview.md). Buat hanya bagian yang langsung dipakai fitur berjalan; kontrol keamanan untuk bagian itu harus lengkap sejak awal. Jangan membuat stub, helper, tabel atau UI masa depan supaya dokumen tampak sudah terimplementasi.
+
+
 ## 1. Tujuan
 Membuat menabung terasa seperti **permainan kooperatif** untuk dua orang — mirip aplikasi yang notifikasinya lucu dan bikin senyum — tanpa membuat siapa pun merasa dihakimi soal uang (ADR-013).
 Gambarannya: bukan papan skor "siapa paling banyak", tapi dua pemain satu tim yang sama-sama mengisi bar menuju bos terakhir (rumah impian).
@@ -7,8 +12,8 @@ Gambarannya: bukan papan skor "siapa paling banyak", tapi dua pemain satu tim ya
 ## 2. Maskot: Koko & Kiki
 - Dua karakter koin bulat (orisinal — jangan meniru maskot merek mana pun). Koko sedikit lebih bulat dengan alis tebal, Kiki dengan jepit rambut daun kecil. Wajah sederhana: dua titik mata + mulut garis.
 - Dibuat sebagai SVG (bukan gambar raster) supaya ringan dan bisa dianimasikan dengan `motion`.
-- Ekspresi: `happy`, `cheer` (melompat, tangan ke atas), `proud` (dada membusung), `sleepy` (empty state malam/jam tenang), `curious` (OCR sedang membaca), `oops` (error lembut — tidak pernah sedih atau marah ke user), `highfive` (keduanya beradu tangan).
-- Muncul di: onboarding, empty state, layar OCR "sedang membaca...", perayaan, rekap bulanan, halaman 404/offline.
+- Ekspresi: `happy`, `cheer` (melompat, tangan ke atas), `proud` (dada membusung), `sleepy` (empty state malam/jam tenang), `curious` (memilih lampiran), `oops` (error lembut — tidak pernah sedih atau marah ke user), `highfive` (keduanya beradu tangan).
+- Muncul di: onboarding, empty state, preview lampiran, perayaan, rekap bulanan, halaman 404/offline.
 - Ukuran kecil di UI biasa (≤ 64 px); besar hanya di perayaan.
 
 ## 3. Mekanik
@@ -121,3 +126,7 @@ Larangan copy: tidak menyindir pengeluaran, tidak membandingkan dengan pasangan 
 
 ## 5. Pengaturan user
 Di Pengaturan → Notifikasi & Keseruan: nyalakan/matikan push per tipe, tanggal snapshot, jadwal gajian, jam pengingat, jam tenang, tampilkan nominal di push, gamifikasi on/off (off = tanpa confetti/maskot perayaan/XP terlihat; data tetap dihitung).
+
+## 6. Urutan v2.2
+
+Notifikasi in-app 41, pengingat 42, Web Push 43, maskot 44, streak 45, high five 46, milestone 47, badge/XP/level 48 dan rekap 49. Spesifikasi mekanik di atas tetap target; jangan membuat tabel, hook atau kartu kosong di transaksi/dashboard awal. Event setelah commit harus idempoten. Transfer internal/koreksi rekonsiliasi tidak dihitung sebagai setoran reward.

@@ -1,22 +1,33 @@
-# Fase 10 — Budget Bersama & Split Bill
+# Fase 10 — Membuat workspace pasangan
 
-## Tujuan
-Mencatat pengeluaran bersama (makan, liburan, belanja rumah) dan tahu siapa berutang ke siapa — terpisah dari tabungan.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §7.12 EXP · `specs/database.md` pengeluaran bersama · skill `money-and-i18n` (`allocate`), `ocr-upload` (`kind=receipt`).
+Hasil: User membuat workspace dan membaca membership-nya sendiri; mata uang tervalidasi.
+Prasyarat: [08](phase-08.md)
 
-## Tugas
-1. Migration: expense_categories (seed default per locale), shared_expenses, expense_splits (constraint trigger deferred Σ = total), settlements, budgets + RLS + log + RPC soft delete.
-2. `lib/finance/splits.ts`: hitung bagian (equal/percentage/exact) dengan `allocate`, saldo bersih antar anggota, + test.
-3. Halaman `/(app)/shared`: tab "Pengeluaran" (daftar per bulan), "Saldo" ("Sari berutang Rp 150.000 ke Budi" + tombol Lunasi), "Budget".
-4. Form pengeluaran: pembayar, nominal, kategori, tanggal, deskripsi, tipe pembagian, foto struk (OCR `kind=receipt` → total, tanggal, merchant).
-5. Budget per kategori per bulan: progress, status 80% (warning) & 100%.
-6. Pastikan modul ini tidak memengaruhi angka tabungan di dashboard.
+## Baca seperlunya
 
-## Acceptance criteria
-- [ ] Rp 100.001 dibagi rata 2 → 50.001 (pembayar) + 50.000.
-- [ ] Persentase yang tidak berjumlah 100 ditolak client & server; Σ split ≠ total ditolak DB.
-- [ ] Pelunasan membuat saldo bersih menjadi 0.
-- [ ] Viewer hanya bisa melihat.
-- [ ] Test unit splits & saldo bersih.
+- [PRD](../prd/PRD.md): WS-01.
+- Spesifikasi: [database.md](../specs/database.md) identitas, activity_logs.
+- Spesifikasi: [rbac.md](../specs/rbac.md) §2–5.
+- Skill: [supabase-db](../skills/supabase-db/SKILL.md).
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
+- Skill: [ui-components](../skills/ui-components/SKILL.md).
+
+## Kerjakan
+
+1. Buat workspaces, workspace_members, member_role, helper anggota/role, dan create_workspace atomik; user pembuat menjadi owner.
+2. Buat activity_logs dan trigger audit untuk membership sejak mutasi pertama; log tidak dapat diubah user.
+3. Buat formulir nama/mata uang, requireMember nyata, dan tampilan workspace minimal. Terapkan minimal satu owner, owner immutable, blocked checks, dan RLS.
+
+## Selesai jika
+
+- [ ] User membuat workspace dan membaca membership-nya sendiri; mata uang tervalidasi.
+- [ ] User B tidak bisa membaca/menulis workspace A lewat query/RPC langsung.
+- [ ] Workspace + owner + log atomik; audit tidak bisa dipalsukan.
+
+Verifikasi khusus: Tes RLS empat persona dan rollback kegagalan create_workspace; smoke form.
+
+Di luar fase: Undangan, rekening, tabel subscription, admin/support, dan semua skema fitur lanjutan.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

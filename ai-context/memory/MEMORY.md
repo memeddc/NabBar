@@ -1,99 +1,117 @@
-# MEMORY — Ingatan Proyek
+# MEMORY — roadmap v2.2
 
-> File ini dibaca agent di AWAL setiap sesi. Isinya hal yang harus selalu diingat.
-> Agent WAJIB menambah bagian **Gotchas** setiap kali menemukan jebakan baru, dan memperbarui **Status singkat** di akhir sesi.
+## Status sekarang
 
-## Identitas
-- Produk: **Nabung Bareng** (nama sementara) — PWA tabungan untuk pasangan. Masing-masing menabung di rekening sendiri; aplikasi menyatukan pencatatan, progres tujuan, dan alat bantu keputusan (KPR/DSS).
-- Pemilik: Toto. Target: produk SaaS internasional (mulai Indonesia, bahasa en + id).
-- Model bisnis: SaaS multi-tenant (1 DB bersama, isolasi per `workspace_id` + RLS), siap white-label nanti. Lihat `decisions.md` ADR-004.
+- Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–02 **done**; fase berikutnya **03, todo**. Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
+- Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
+- Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
+- Implementasi fase 02 selesai di branch phase-02-i18n-v2: /en dan /id, deteksi/pilihan bahasa, 18 kunci, checker ICU + lima tes di CI, 404 terjemahan. Pemeriksaan repo/audit, 13 smoke HTTP, dua bahasa/tiga lebar/dua tema serta persistensi lulus lokal.
+- Hasil build/tes serta status fase 00–01 v1 hanya ada di [history-v1](history-v1.md); bukan bukti kondisi aplikasi baru.
 
-## Stack (TERKUNCI — jangan ganti tanpa ADR baru)
-| Lapisan | Pilihan |
+## Produk dan batas scope
+
+Nabung Bareng / Vow: PWA untuk pasangan yang menabung di rekening sendiri, menggabungkan pencatatan dan progres. Indonesia dulu, en/id dari fase 02. Arah bisnis tetap SaaS Free/Pro; automatic checkout menunggu harga/provider disepakati. Tidak memindahkan uang atau membaca API bank.
+
+Satu project Supabase, banyak workspace berisolasi RLS. White-label/dedicated tenant adalah backlog, tanpa abstraction layer di aplikasi awal.
+
+## Stack inti dan waktu pemasangan
+
+| Teknologi | Kapan dipasang |
 |---|---|
-| Framework | Next.js App Router, TypeScript `strict`, React Server Components |
-| UI | Tailwind CSS + shadcn/ui, ikon lucide-react, animasi `motion` (framer-motion), `canvas-confetti`, `vaul` (drawer), `sonner` (toast) |
-| Form & validasi | React Hook Form + Zod (skema Zod dipakai bersama client & server) |
-| Data | Supabase: Postgres, Auth, Storage, RLS, pg_cron, pg_net. Client: `@supabase/ssr` |
-| i18n | `next-intl`, locale `en` (fallback) dan `id` |
-| PWA | Serwist (`@serwist/next`), dipasang sejak fase 00 |
-| Chart | Recharts |
-| Export | `@react-pdf/renderer`, `exceljs` |
-| Push | Web Push (VAPID) + library `web-push` |
-| Test | Vitest (unit), Playwright (e2e), pgTAP atau Vitest+2 user untuk tes RLS |
-| Lint | ESLint, Prettier, `tsc --noEmit`, `supabase db lint` |
-| Deploy | Vercel (**Pro** untuk produksi — Hobby tidak boleh komersial), Supabase Pro (region Singapore) |
-| Package manager | pnpm |
+| Next.js App Router, React, TS strict, pnpm, lint/format | 00 |
+| Tailwind, komponen shadcn yang dirender, next-themes, font | 01 |
+| next-intl | 02 |
+| Serwist | 03 |
+| Supabase SSR/JS + CLI dan test database | 04, sesuai client yang benar-benar dipakai |
+| Zod dan tooling auth/browser test | 05 saat ada validasi/alur uji |
+| React Hook Form/resolver | Saat form yang membutuhkan state itu hadir; jangan dipasang bila form sederhana cukup |
+| Vitest | Saat logika pertama membutuhkan unit test, paling lambat helper uang 08 |
+| Recharts | 22 |
+| web-push | 43 |
+| motion, canvas-confetti | Saat animasi yang memakainya dibangun, 44/47 |
+| Renderer PDF / exceljs | 50 / 51, server saja |
 
-## Struktur folder kode
-```
-app/[locale]/(marketing)/...     landing, legal
-app/[locale]/(auth)/...          login, register, reset
-app/[locale]/(app)/...           halaman setelah login (butuh workspace)
-app/[locale]/admin/...           platform admin
-app/api/...                      route handler (ocr, cron, export, push)
-components/ui/                   shadcn primitives (jangan diubah sembarangan)
-components/<domain>/             komponen per domain (dashboard, transactions, kpr, ...)
-lib/supabase/                    client server/browser/admin + tenant resolver
-lib/auth/                        guard: requireUser, requireMember, requireAdmin
-lib/money/                       helper uang (lihat skill money-and-i18n)
-lib/finance/                     rumus murni + test
-lib/validation/                  skema Zod per domain
-lib/achievements/                definisi badge & XP
-server/actions/<domain>.ts       server actions
-messages/{en,id}.json            terjemahan
-supabase/migrations/             SATU-SATUNYA cara mengubah skema
-supabase/tests/                  tes RLS
-config/regional/{country}.ts     default per negara
-config/tenants/{tenant}.ts       branding per tenant
-```
+Jangan menebak versi dari dokumen lama. Saat instalasi, verifikasi kompatibilitas versi, kunci lockfile, dan gunakan dokumentasi resmi yang berlaku. ADR-017–021 menetapkan pembaruan ini; teknologi inti tidak diganti tanpa alasan/ADR.
 
 ## Konvensi
-- Nama tabel/kolom: `snake_case`, tabel jamak (`transactions`). Enum: `snake_case`.
-- Nama file komponen: `kebab-case.tsx`; komponen `PascalCase`.
-- Semua uang: `amount_minor bigint` + `currency char(3)`. TIDAK ADA float untuk uang. Lihat skill `money-and-i18n`.
-- Semua string UI lewat `next-intl`. Kunci terjemahan: `domain.halaman.elemen` (mis. `transactions.form.amountLabel`).
-- Server action mengembalikan `Result<T>` = `{ ok: true, data } | { ok: false, error: { code, messageKey } }`. Jangan lempar error mentah DB ke client.
-- Commit: Conventional Commits (`feat(transactions): ...`). Satu fase = satu branch `phase-XX-nama`.
-- Tanggal: simpan `timestamptz` (UTC) atau `date`; hitung "bulan ini" pakai `profiles.timezone`.
 
-## ATURAN MATI (jangan pernah dilanggar)
-1. RLS aktif di SEMUA tabel `public`. Tabel baru tanpa RLS = PR ditolak.
-2. `SUPABASE_SERVICE_ROLE_KEY` hanya di server, hanya di `lib/supabase/admin.ts`, hanya untuk cron/webhook/admin yang sudah dicek. Tidak pernah diimpor ke komponen client.
-3. Auth di server SELALU `supabase.auth.getUser()` (memvalidasi ke server Auth), BUKAN `getSession()`.
-4. Tidak ada yang boleh mengubah data keuangan milik orang lain — termasuk owner workspace. Lihat `specs/rbac.md`.
-5. Mutasi keanggotaan (undang, terima, ubah role, keluarkan) HANYA lewat fungsi RPC, bukan insert/update langsung.
-6. Data keuangan tidak pernah tampil di push notification lock screen (tanpa nominal) kecuali user menyalakan setting.
-7. Hasil OCR = data tidak tepercaya: validasi Zod, wajib dikonfirmasi user, tidak pernah disimpan otomatis.
-8. Bucket storage selalu privat; akses file lewat signed URL ≤ 60 detik.
-9. Tidak ada secret di repo. `.env*` di `.gitignore`; contoh di `.env.example`.
-10. Platform admin tidak bisa membaca data keuangan tanpa `support_grants` aktif.
+- Struktur dibuat sesuai pemakai: app/[locale], components per domain, lib per tanggung jawab, server/actions, messages/en.json dan id.json. Tidak ada direktori kosong untuk semua domain.
+- Schema public terekspos API: semua tabelnya RLS. Schema private tidak terekspos.
+- Uang: bigint minor unit + kode currency. Parsing string; jangan pakai float untuk saldo/setoran. Kalkulator mengikuti aturan pembulatan teruji.
+- Nama DB snake_case, file komponen kebab-case, komponen PascalCase, TS strict. Result membawa code/messageKey tanpa pesan DB mentah.
+- Locale en/id dan format Intl. Tanggal disimpan UTC/date; periode user dihitung dengan timezone yang tervalidasi.
+- Pembacaan env terpusat di lib/supabase/config.ts ketika fase 04 hadir; publishable key untuk client publik, akses privileged hanya server yang benar-benar memerlukannya.
+- Satu fase satu branch/PR bila tersedia; status dan bukti di progress, bukan klaim dari sesi sebelumnya.
 
-## Peta skill (pakai sesuai pekerjaan)
-| Pekerjaan | Skill |
+## Invariant yang berlaku sejak fitur ada
+
+1. RLS + tes isolasi; user B tidak bisa mengakses workspace A melalui DB langsung.
+2. Auth server memakai getUser; sesi HttpOnly/Secure/SameSite. User blocked ditolak server dan lapisan data.
+3. Owner pun tidak bisa mengubah transaksi/rekening/snapshot milik partner.
+4. Mutasi membership hanya RPC; minimal satu owner dan kuota terjaga pada request bersamaan.
+5. Tidak ada secret di repo/client/log; service role tidak untuk akses request normal.
+6. Bukti/avatar/export privat; signed URL baca maksimal 60 detik, file diperiksa dan EXIF dibuang.
+7. Semua angka/tanggal manual; gambar hanya lampiran. OCR/AI dilarang di scope aktif; tanpa key/provider/SDK AI atau auto-upgrade berbayar.
+8. Push tanpa nominal default; admin tanpa grant tidak dapat membaca data finansial.
+9. Data finansial tidak di-cache service worker; hanya aset publik/offline fallback.
+10. Reset roadmap tidak menghapus data cloud; migration yang sudah diterapkan tidak diedit ulang.
+
+## Skill yang dipakai seperlunya
+
+| Skill | Kapan |
 |---|---|
-| Fitur baru end-to-end | `feature-workflow` |
-| Tabel, kolom, RLS, RPC, trigger | `supabase-db` |
-| Server action / route handler | `secure-server-code` |
-| Nominal uang, format angka/tanggal, teks UI | `money-and-i18n` |
-| Halaman / komponen UI | `ui-components` |
-| Upload foto, OCR | `ocr-upload` |
-| Rumus keuangan | `finance-formulas` |
-| Notifikasi, badge, streak, perayaan | `notifications-gamification` |
-| Sebelum PR / akhir fase | `security-review` |
+| [feature-workflow](../skills/feature-workflow/SKILL.md) | Setiap fase implementasi |
+| [supabase-db](../skills/supabase-db/SKILL.md) | Migration, RLS, RPC, trigger, Storage |
+| [secure-server-code](../skills/secure-server-code/SKILL.md) | Auth, server action, handler, cron, export |
+| [money-and-i18n](../skills/money-and-i18n/SKILL.md) | Nominal dan teks UI |
+| [ui-components](../skills/ui-components/SKILL.md) | Halaman dan interaksi |
+| [image-upload](../skills/image-upload/SKILL.md) | Upload gambar privat, tanpa pemrosesan isi |
+| [finance-formulas](../skills/finance-formulas/SKILL.md) | Rumus yang dipakai fitur |
+| [notifications-gamification](../skills/notifications-gamification/SKILL.md) | Notifikasi/perayaan saat fasenya tiba |
+| [security-review](../skills/security-review/SKILL.md) | Review diff relevan dan audit rilis |
 
-## Status singkat
-- Fase saat ini: **01 — review**. Auth en/id dan tes lokal lulus. Uji perangkat di Vercel ditunda sampai deployment.
-- Terakhir diperbarui: 2026-12-14.
+## Gotcha aktif
 
-## Gotchas (jebakan yang sudah ditemukan)
-- View Postgres secara default mem-bypass RLS. Selalu buat dengan `with (security_invoker = true)`.
-- `security definer` function wajib `set search_path = ''` dan memakai nama tabel lengkap (`public.x`).
-- Update via supabase-js dengan `.select()` mengharuskan baris baru juga lolos policy SELECT — soft delete lewat RPC, bukan update langsung.
-- Batas body request Vercel 4,5 MB → upload file langsung client → Supabase Storage, jangan lewat API route.
-- iOS hanya menerima Web Push jika PWA sudah di-install ke Home Screen (iOS 16.4+).
-- Vercel Cron di paket Hobby hanya harian → penjadwal pakai Supabase pg_cron + pg_net.
-- Integrasi `@serwist/next` memakai Webpack. Uji instalasi dan fallback offline dengan build produksi karena mode dev tidak mendaftarkan service worker.
-- Cloud dapat memblokir registry ECR Supabase. Bila perlu, pakai registry resmi Docker Hub dengan `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pnpm exec supabase start`. Jika disk Docker tidak cukup untuk seluruh stack, `pnpm exec supabase db start` cukup untuk tes skema dan pgTAP.
-- Template email lokal di-mount ke Kong dan perlu dapat dibaca container. Bila Docker memakai proxy, pastikan GoTrue bisa mengakses host Kong dan loopback di jaringan internal. Verifikasi dengan alur email nyata di Mailpit karena pemeriksaan kesehatan container dapat membaca proxy secara berbeda.
-- (tambahkan temuan baru di sini)
+- Dokumen database menggambarkan target akhir. Tabel/enum/RPC dibuat bertahap sesuai tabel alokasi fase, bukan sekaligus.
+- Profiles hadir saat signup; reminder_settings baru dibuat/backfill saat fitur pengingat. Subscription ditunda bersama fitur paket 27, bukan prasyarat fitur pribadi.
+- RLS pada view memerlukan security_invoker; fungsi definer memakai search_path kosong, auth/role checks dan grant sempit.
+- Soft delete lewat RPC; query mutasi .select() tetap harus memenuhi policy SELECT.
+- Jangan mencampur cookie HttpOnly dengan browser auth persisten. Upload langsung dapat memakai token upload yang diterbitkan server setelah otorisasi; signed URL baca dibuat server.
+- PWA/SW diperiksa pada build produksi. Perangkat/layanan yang tidak tersedia dicatat belum diuji.
+- .env dengan publishable key tidak menyediakan hak SQL migration. Akses DB/CLI tepercaya diperiksa terpisah tanpa mencetak credential.
+- Gotcha Docker/proxy versi lama ada di history; gunakan hanya jika benar-benar terulang pada lingkungan baru.
+
+## Keputusan terbaru: tanpa OCR dan anggaran tambahan 0
+
+Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pengisian nominal/tanggal dari gambar; OCR bukan fitur tertunda yang boleh diaktifkan kemudian. Roadmap sekarang v2.2: 65 fase 00–64; fase 28 bukti transfer, 29 screenshot saldo, 40 foto struk. Anggaran layanan tambahan 0: jangan menambah subscription/API berbayar atau auto-upgrade. Gunakan [aturan anggaran](../specs/operating-budget.md). Kuota storage/trafik/email/hosting harus diperiksa; jangan mengklaim sumber daya cloud pasti gratis tanpa batas.
+
+## Prioritas terbaru — personal sebelum komersial
+
+Roadmap v2.2: 3 fase personal done (00–02), 54 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 03; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+
+## Gotcha fondasi yang diverifikasi pada fase 00
+
+- Next 16.5.3 menambahkan blok agent rules/upgrade ke AGENTS.md saat dev. agentRules:false dan experimental.agentUpgrade:false menjaga instruksi proyek; startup sesudahnya diuji tidak mengubah file.
+- Tetapkan allowJs:false secara eksplisit. Jika tidak ada, next typegen menambahkan allowJs:true serta memformat ulang tsconfig sehingga format:check pertama dapat gagal. TypeScript aplikasi tetap strict.
+- Folder Downloads induk memiliki lockfile lain. turbopack.root ditetapkan ke cwd proyek agar build tidak menganggap parent sebagai workspace aplikasi.
+- ESLint 9.39.5 deprecated tetapi seri 10 belum memenuhi peer eslint-plugin-react/import yang dipakai eslint-config-next 16.5.3. TS dipin 6.0.3 karena peer compiler <6.1.0. Jangan memaksa major tanpa dukungan plugin; audit seluruh dependency pada sesi ini bersih.
+- Registry lambat dapat membuat tarball Next/SWC timeout. Instalasi berhasil dengan --fetch-timeout=300000 --network-concurrency=4; frozen install berikutnya normal. Lockfile tetap menunjuk registry, tanpa dependency file lokal.
+
+## Gotcha tema yang diverifikasi pada fase 01
+
+- next-themes memakai class light/dark, default system, storageKey nabung-bareng-theme dan disableTransitionOnChange. suppressHydrationWarning hanya pada html yang kelasnya diperbarui script tema.
+- Radio native menunggu snapshot client lewat useSyncExternalStore agar pilihan tersimpan tidak menyebabkan hydration mismatch. Subscribe tanpa event memang cukup untuk penanda hydration ini; state tema berasal dari useTheme. Jangan menampilkan selected state dari storage saat render server.
+- Font Plus Jakarta Sans variable 200–800 tersedia lokal di app/fonts dengan OFL.txt. next/font/local menghindari dependency jaringan font saat build/runtime.
+- Pilihan tema memiliki label klik penuh ≥44 px, navigasi panah native, ring fokus dan motion-reduce:transition-none. Tidak menambah Button/Card generik, motion atau shadcn tanpa consumer. Semua string awal telah dimigrasikan pada fase 02.
+
+## Gotcha i18n yang diverifikasi pada fase 02
+
+- Next 16.5.3 memakai proxy.ts dan next/root-params; request config memakai allowlist en/id serta import JSON eksplisit. Root layout berada di app/[locale], html lang mengikuti locale, generateStaticParams menjaga dua homepage statis. Jangan mengembalikan root layout dengan lang tetap id.
+- Prefix URL mengalahkan cookie NABUNG_LOCALE, lalu deteksi Accept-Language, fallback en. Cookie preferensi satu tahun/sameSite:lax; theme storageKey tetap nabung-bareng-theme. Pilihan profil baru diintegrasikan saat profil tersedia, tanpa DB atau akun palsu sekarang.
+- Seluruh teks app/metadata/theme/nav/404 ada di messages/en.json dan id.json. Teks merek tetap sama; nama bahasa ditulis dalam bahasanya sendiri. Namespace appearance saja dikirim ke client.
+- pnpm i18n:check mengecek 18 kunci/syntax/parameter ICU dan menjalankan lima tes checker dengan Node bawaan. Missing/extra key, parameter dan tag tidak cocok atau JSON/ICU tidak valid menggagalkan CI. Kategori plural boleh berbeda sesuai locale.
+- Tailwind untuk aria-current=page memakai aria-[current=page]:..., bukan aria-current-page yang tidak menghasilkan style. Sorotan aktif dan fokus sudah diuji browser.
+- Global 404 diaktifkan melalui experimental.globalNotFound untuk route di luar locale/matcher, fallback English; unknown route localized memakai catch-all+notFound. app/fonts/font.ts dibagi oleh kedua root yang benar-benar merender font.
+- Transitive next-intl membawa @swc/core/@parcel/watcher. pnpm-workspace.yaml allowBuilds:false untuk keduanya; optional fallback install script tidak dibutuhkan oleh build teruji dengan native prebuilt. Jangan mengaktifkan seluruh lifecycle scripts agar instalasi lewat.

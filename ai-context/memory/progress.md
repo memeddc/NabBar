@@ -1,49 +1,172 @@
-# Progress
+# Progress — roadmap v2.2
 
-Status: `todo` · `in-progress` · `review` · `done` · `blocked`
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–02 selesai. Berikutnya: 03 (belum dimulai).** 3 fase personal done, 54 todo; 8 fase komersial/produksi deferred.
+Implementasi fase 00–02 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
-| Fase | Nama | Status | Branch/PR | Catatan |
+Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
+
+| Fase | Nama | Status | Branch/PR | Bukti / catatan |
 |---|---|---|---|---|
-| 00 | Fondasi repo, tooling & PWA dasar | review | [#1](https://github.com/memeddc/NabBar/pull/1) | PR sudah di-merge; uji perangkat ditunda sampai deploy Vercel |
-| 01 | Auth, keamanan dasar, i18n, money | review | `phase-01-auth` | Alur auth en/id dan pemeriksaan lokal lulus |
-| 02 | Skema database inti + RLS + tes | todo | | |
-| 03 | Onboarding, workspace, RBAC, rekening, grup | todo | | |
-| 04 | Transaksi manual, riwayat, log aktivitas | todo | | |
-| 05 | Upload bukti + OCR autofill | todo | | |
-| 06 | Snapshot saldo + rekonsiliasi | todo | | |
-| 07 | Dashboard | todo | | |
-| 08 | Kalkulator KPR + DSS (SAW) + harus-nabung | todo | | |
-| 09 | Rencana pernikahan | todo | | |
-| 10 | Budget bersama & split bill | todo | | |
-| 11 | Notifikasi (in-app + push) & gamifikasi | todo | | |
-| 12 | Export laporan PDF/Excel | todo | | |
-| 13 | Platform admin, paket & kuota, mode support | todo | | |
-| 14 | Polish PWA, a11y, performa, audit keamanan, deploy produksi | todo | | |
-
----
+| 00 | [Repo minimal yang bisa dijalankan](../phases/phase-00.md) | done | phase-00-foundation-v2 | Frozen install, typecheck, lint, format, build, audit dan smoke HTTP lokal lulus |
+| 01 | [Tampilan dasar dan tema](../phases/phase-01.md) | done | phase-01-theme-v2 | Pemeriksaan repo + audit bersih; light/dark pada 360/768/1280, persistensi, keyboard dan kontras lulus |
+| 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
+| 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | todo | — | — |
+| 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | todo | — | — |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | todo | — | — |
+| 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
+| 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
+| 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
+| 09 | [Avatar privat](../phases/phase-09.md) | todo | — | — |
+| 10 | [Membuat workspace pasangan](../phases/phase-10.md) | todo | — | — |
+| 11 | [Navigasi aplikasi dan workspace aktif](../phases/phase-11.md) | todo | — | — |
+| 12 | [Mengundang dan bergabung dengan pasangan](../phases/phase-12.md) | todo | — | — |
+| 13 | [Mengelola anggota](../phases/phase-13.md) | todo | — | — |
+| 14 | [Rekening milik anggota](../phases/phase-14.md) | todo | — | — |
+| 15 | [Tujuan tabungan](../phases/phase-15.md) | todo | — | — |
+| 16 | [Mencatat setoran dan penarikan](../phases/phase-16.md) | todo | — | — |
+| 17 | [Mengubah dan menghapus transaksi sendiri](../phases/phase-17.md) | todo | — | — |
+| 18 | [Riwayat dan filter transaksi](../phases/phase-18.md) | todo | — | — |
+| 19 | [Memindahkan tabungan antar tujuan](../phases/phase-19.md) | todo | — | — |
+| 20 | [Halaman log aktivitas](../phases/phase-20.md) | todo | — | — |
+| 21 | [Dashboard ringkas](../phases/phase-21.md) | todo | — | — |
+| 22 | [Tren dan filter dashboard](../phases/phase-22.md) | todo | — | — |
+| 23 | [Snapshot saldo manual bulanan](../phases/phase-23.md) | todo | — | — |
+| 24 | [Rekonsiliasi saldo](../phases/phase-24.md) | todo | — | — |
+| 25 | [Mencatat koreksi rekonsiliasi](../phases/phase-25.md) | todo | — | — |
+| 26 | [Kalkulator kebutuhan menabung](../phases/phase-26.md) | todo | — | — |
+| 27 | [Paket Free/Pro dan kuota server](../phases/phase-27.md) | deferred | — | — |
+| 28 | [Bukti transaksi privat](../phases/phase-28.md) | todo | — | — |
+| 29 | [Bukti gambar snapshot saldo](../phases/phase-29.md) | todo | — | — |
+| 30 | [Kalkulator KPR](../phases/phase-30.md) | todo | — | — |
+| 31 | [Menyimpan skenario KPR](../phases/phase-31.md) | todo | — | — |
+| 32 | [Membandingkan dan menunda KPR](../phases/phase-32.md) | todo | — | — |
+| 33 | [Ranking skenario dengan SAW](../phases/phase-33.md) | todo | — | — |
+| 34 | [Membuat rencana pernikahan](../phases/phase-34.md) | todo | — | — |
+| 35 | [Biaya dan timeline pernikahan](../phases/phase-35.md) | todo | — | — |
+| 36 | [Pengeluaran bersama dan pembagian rata](../phases/phase-36.md) | todo | — | — |
+| 37 | [Split persentase dan nominal pasti](../phases/phase-37.md) | todo | — | — |
+| 38 | [Saldo utang dan pelunasan](../phases/phase-38.md) | todo | — | — |
+| 39 | [Budget pengeluaran bersama](../phases/phase-39.md) | todo | — | — |
+| 40 | [Lampiran foto struk](../phases/phase-40.md) | todo | — | — |
+| 41 | [Pusat notifikasi dalam aplikasi](../phases/phase-41.md) | todo | — | — |
+| 42 | [Pengingat sesuai jadwal pengguna](../phases/phase-42.md) | todo | — | — |
+| 43 | [Web Push PWA](../phases/phase-43.md) | todo | — | — |
+| 44 | [Maskot Koko dan Kiki](../phases/phase-44.md) | todo | — | — |
+| 45 | [Streak menabung](../phases/phase-45.md) | todo | — | — |
+| 46 | [High five pasangan](../phases/phase-46.md) | todo | — | — |
+| 47 | [Milestone tujuan dan perayaan](../phases/phase-47.md) | todo | — | — |
+| 48 | [Badge dan level pasangan](../phases/phase-48.md) | todo | — | — |
+| 49 | [Rekap bulanan](../phases/phase-49.md) | todo | — | — |
+| 50 | [Laporan PDF](../phases/phase-50.md) | todo | — | — |
+| 51 | [Laporan Excel](../phases/phase-51.md) | todo | — | — |
+| 52 | [MFA untuk akses admin](../phases/phase-52.md) | deferred | — | — |
+| 53 | [Statistik platform admin](../phases/phase-53.md) | deferred | — | — |
+| 54 | [Pengelolaan akun dan paket oleh admin](../phases/phase-54.md) | deferred | — | — |
+| 55 | [Izin support sementara](../phases/phase-55.md) | deferred | — | — |
+| 56 | [Export data pribadi](../phases/phase-56.md) | todo | — | — |
+| 57 | [Menghapus akun](../phases/phase-57.md) | todo | — | — |
+| 58 | [Menghapus workspace](../phases/phase-58.md) | todo | — | — |
+| 59 | [Privasi dan ketentuan layanan](../phases/phase-59.md) | deferred | — | — |
+| 60 | [PWA update dan pengalaman instalasi](../phases/phase-60.md) | todo | — | — |
+| 61 | [Audit aksesibilitas](../phases/phase-61.md) | todo | — | — |
+| 62 | [Audit performa](../phases/phase-62.md) | todo | — | — |
+| 63 | [Audit keamanan sebelum rilis](../phases/phase-63.md) | deferred | — | — |
+| 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
 
-### 2026-12-14 — Perbaikan instalasi pnpm
-- Selesai: samakan deklarasi Supabase CLI di `package.json` dengan versi 3.6.0 di lockfile setelah merge Dependabot. Instalasi `pnpm install --frozen-lockfile` lulus.
+### 2026-12-22 — Fase 02 v2.2 selesai
 
-### 2026-12-14 — Fase 01
-- Selesai: routing en/id, registrasi email, verifikasi, login, logout, reset, guard dengan sesi server, header keamanan, dan helper uang berbasis bigint. Guard workspace/admin menolak akses sampai skema tersedia.
-- Verifikasi: 46 tes unit, 9 tes Chromium, 3 pemeriksaan pgTAP, lint skema, typecheck, ESLint, i18n (55 kunci), build, dan audit produksi lulus. Alur auth lengkap berjalan di kedua bahasa dengan GoTrue dan Mailpit lokal. Tes browser juga memeriksa cookie sesi, CSP, dan layout auth 360/768/1280 px dalam kedua tema.
-- Belum: review PR. Kontak keamanan resmi, konfigurasi auth hosted, dan pengujian perangkat pada Vercel menunggu tahap deployment sesuai arahan pemilik.
-- Keputusan/temuan: lihat ADR-016 dan Gotchas untuk cookie server, verifikasi melalui POST, dan proxy internal Supabase.
+- Branch: phase-02-i18n-v2. Selesai fase ini saja; perubahan fase 00–01/konteks sebelumnya dipertahankan. Tidak ada commit/push, PR, deployment atau migration Supabase.
+- Selesai: next-intl 4.17.4, routing /en dan /id, deteksi browser dan pilihan bahasa publik. Teks homepage, judul/deskripsi metadata, picker tema, label navigasi dan 404 berpindah ke messages/en.json serta id.json (18 kunci per locale). Nama merek tetap Nabung Bareng. English adalah fallback locale saat bahasa browser tidak didukung; tidak menutupi kunci hilang karena CI menolaknya.
+- Prioritas bahasa: prefix URL → cookie NABUNG_LOCALE → Accept-Language → en. Cookie hanya preferensi bahasa, sameSite:lax, umur satu tahun. Persistensi ke profil belum berlaku karena akun/profil belum ada. Tidak menambah helper uang/tanggal atau konfigurasi banyak negara tanpa pemakai.
+- Server-first: layout/page/switcher terjemahan di server; client hanya menerima namespace appearance yang dipakai picker. Type augmentation membatasi locale serta kunci pesan. Locale divalidasi sebelum pemilihan dua import JSON yang eksplisit. next/root-params dipakai sesuai Next 16.5.3; /en dan /id tetap statis dari generateStaticParams.
+- 404: route catch-all memanggil notFound untuk locale yang dikenal; global-not-found memberi fallback en pada request di luar matcher/locale. globalNotFound diaktifkan karena root layout berada di [locale]. Komponen konten 404/font dipakai bersama kedua jalur itu, bukan placeholder fitur baru.
+- i18n:check dijalankan di CI dan lokal: key nested harus identik, leaf wajib string nonkosong, syntax ICU diparse dan nama/jenis argumen termasuk tag serta argumen di dalam plural/select dibandingkan. Parser @formatjs/icu-messageformat-parser 3.5.23 dev-only digunakan langsung oleh checker. Kategori plural boleh berbeda per locale. Lima tes Node bawaan membuktikan fixture valid lulus, key hilang/lebih, parameter berganti/hilang/tipe berbeda, ICU rusak, struktur tidak valid serta JSON rusak ditolak. Tes CLI secara nyata memeriksa exit 1 ketika key hilang dan exit 0 untuk fixture valid; tidak memasang test runner baru.
+- Verifikasi lulus: pnpm install --frozen-lockfile; pnpm i18n:check (18 kunci, 5 tes); pnpm typecheck; pnpm lint (0 warning); pnpm format:check; pnpm build; pnpm audit --prod --audit-level=high dan pnpm audit --audit-level=high (keduanya tidak ada known vulnerabilities). Workflow GitHub tersedia tetapi belum dijalankan karena tidak ada push/PR.
+- Instalasi awal mendeteksi optional install scripts transitive @swc/core dan @parcel/watcher dari next-intl. pnpm-workspace.yaml secara eksplisit menolak kedua script; build memakai package native prebuilt yang tersedia. Frozen install berikutnya lulus tanpa ignored-build failure. Tidak mengaktifkan message extraction/watch atau script install yang tidak dipakai; verifikasi lingkungan Windows lokal, Linux CI belum dijalankan.
+- Smoke HTTP produksi di 127.0.0.1:3107: 13 pemeriksaan lulus, termasuk root redirect id-ID/en-US/unsupported fr, cookie mengalahkan header, cookie invalid diabaikan, prefix eksplisit mengalahkan cookie, kedua locale 200 dengan html lang/metadata benar dan cookie diperbarui, 404 localized serta path di luar matcher tetap 404. X-Powered-By tidak ada.
+- Browser homepage: 12 kombinasi en/id × light/dark × 360/768/1280 px diperiksa visual, semuanya scrollWidth=clientWidth. Link bahasa minimum sekitar 68.6 × 44 px; label tema ≥87.46 × 96 px pada mobile. Sorotan locale aktif memakai aria-[current=page] dan aria-current=page; bukan mengandalkan warna saja.
+- Tema gelap tetap setelah klik/keyboard switch locale dan reload. Tema terang tetap sesudah switch+reload. Sistem tetap terpilih sesudah switch+reload dan resolved dark sama dengan preferensi perangkat. Membuka / setelah memilih id kembali ke /id. Tab menampilkan ring fokus pada link bahasa, panah tetap mengganti radio tema. Console browser tidak mencatat error/warning atau hydration mismatch.
+- Halaman 404 localized: 12 kombinasi locale/tema/lebar diperiksa geometri, screenshot mobile kedua tema/locale diperiksa visual; semua tanpa overflow dan link kembali ≥44 px, kembali ke homepage locale yang benar. Token kontras fase 01 tetap dipakai; link aktif primary/primary-soft ≥7.29:1, link biasa muted/surface ≥7.63:1. CSS reduced-motion build masih transition-property:none; font lokal loaded. Tidak mengeklaim emulasi preferensi OS, pengujian OS live atau perangkat fisik.
+- Review keamanan: PASS — locale allowlist dan import eksplisit; output teks/rich text lewat next-intl tanpa HTML mentah; cookie/localStorage hanya preferensi non-sensitif; tidak mengubah/membaca credential, mengirim data privat atau menambah layanan berbayar. Dependency baru memiliki pemakai dan audit bersih. Database/RLS/Storage/auth/financial input/SW/admin/push: N/A, belum ada fiturnya.
+- Keputusan: ADR-024 mencatat routing/deteksi/cookie, root params, 404 dan checker ICU. Batas: penyimpanan profil menunggu fitur profil; uang/tanggal mengikuti fase saat pertama dipakai. Berhenti di fase 02; fase 03 belum dimulai.
 
-### 2026-12-14 — Fase 00
-- Selesai: scaffold Next.js, tooling, Supabase lokal, CI, Dependabot, token warna Vow, dan PWA. Build produksi, TypeScript, ESLint, 28 tes kontras/sinkronisasi warna, kesetaraan 17 kunci terjemahan, dan 4 tes Chromium lulus. Chromium memeriksa layout 360/768/1280 px dalam kedua tema, manifest, aktivasi service worker, dan fallback offline tanpa cache API. Chromium melaporkan manifest valid dan tanpa error instalasi. Tes pgTAP (3), lint skema, pembuatan tipe database, audit dependensi produksi, dan Gitleaks juga lulus.
-- Belum: Instalasi standalone dan uji mode pesawat di preview Vercel pada Android Chrome dan iOS Safari. Repository belum memiliki deployment Vercel atau proteksi branch main. Kontak publik security.txt belum ditetapkan.
-- Keputusan/temuan: lihat ADR-014 dan ADR-015 untuk pemetaan warna dan strategi offline.
-- Langkah berikutnya: verifikasi kriteria penerimaan Fase 00 yang tersisa.
-Tambahkan entri di ATAS (terbaru di atas). Format:
+### 2026-12-22 — Fase 01 v2.2 selesai
 
-```
+- Branch: phase-01-theme-v2. Perubahan fase 00/konteks sebelumnya dipertahankan. Tidak ada commit/push, PR, deployment atau migration.
+- Selesai: satu halaman awal bertoken Vow, Plus Jakarta Sans lokal, Tailwind 4, tema Terang/Gelap/Sistem dan preferensi per perangkat melalui next-themes. Homepage tetap Server Component; provider/picker saja client. Radio native dengan fieldset, legend, deskripsi, checked state dan label penuh; tidak perlu Button/Card/shadcn atau katalog komponen.
+- Dependency baru yang dipakai: next-themes 0.4.6 (runtime), tailwindcss dan @tailwindcss/postcss 4.3.5 (build). Versi exact, lockfile diperbarui. Tidak memasang motion, ikon library, backend atau test runner tanpa consumer.
+- Aset font variable 200–800 diambil dari riwayat repo, bukan scaffolding aplikasi lama. File TTF dan lisensi OFL disertakan; next/font/local melayani font dari aplikasi. Browser membuktikan font Jakarta loaded. Tidak ada unduhan font saat build dari Google.
+- Verifikasi repo lulus: pnpm install --frozen-lockfile; pnpm typecheck; pnpm lint (0 warning); pnpm format:check; pnpm build. pnpm audit --prod --audit-level=high dan pnpm audit --audit-level=high melaporkan tidak ada known vulnerabilities. Workflow GitHub belum dijalankan karena tidak ada push/PR.
+- Browser pada build produksi 127.0.0.1:3107: enam kombinasi light/dark × 360/768/1280 px diperiksa visual. scrollWidth sama dengan clientWidth di semua kombinasi, teks/kontrol tidak terpotong. Target label terkecil sekitar 87.46 × 96 px, melebihi 44 × 44 px.
+- Terang dan Gelap tetap terpilih setelah reload; tombol panah memindahkan radio dan tema; fokus label terlihat memakai primary. Sistem terpilih dan resolved dark sesuai prefers-color-scheme perangkat pengujian. Console tidak mencatat error/warning termasuk hydration.
+- Kontras dihitung dengan rumus luminansi WCAG dari token yang juga dibaca pada DOM: delapan pasangan teks/latar per tema (teks utama, sekunder, pilihan tema, label merek, aksen, fokus); minimum 6.28:1, seluruh teks ≥4.5:1. Border dekoratif bukan indikator pilihan tunggal; radio checked native tetap terlihat.
+- Reduced motion: stylesheet build diperiksa memiliki @media (prefers-reduced-motion: reduce) dengan transition-property:none pada pilihan tema; pergantian tema memakai disableTransitionOnChange. Tidak mengeklaim pengujian emulasi preferensi OS atau pergantian OS secara live; perangkat iOS/Android fisik belum diuji.
+- Review keamanan: PASS — localStorage hanya menyimpan preferensi tema nabung-bareng-theme; tidak menyimpan token, sesi atau data finansial. Tidak menambah HTML mentah, script pihak ketiga, credential/env atau request backend. Dependency terpakai dan kedua audit bersih. Database/RLS/Storage/auth/privileged/admin/SW/push: N/A, belum ada consumer fase ini.
+- Kebersihan: dua komponen client yang langsung dirender, tidak ada AppShell, maskot, dashboard, data dummy, menu belum jadi, abstraksi generik atau layanan berbayar. Snapshot hydration pada radio hanya membedakan server/client, bukan subscription fitur masa depan.
+- Keputusan: ADR-023 menjelaskan font lokal dan kontrol native. Langkah berikutnya fase 02 hanya atas instruksi baru; berhenti pada fase 01.
+
+### 2026-12-22 — Fase 00 v2.2 selesai
+
+- Branch: phase-00-foundation-v2. Tidak melakukan commit/push, PR, deploy atau migration; perubahan konteks sebelumnya dipertahankan.
+- Selesai: Next.js App Router + TypeScript strict, halaman awal statis tanpa demo data, ESLint/Prettier, ignore/generated-file rules, lockfile, README setup dan CI empat pemeriksaan + audit produksi. Server lokal default hanya 127.0.0.1.
+- Runtime/tooling yang diuji: Node 24.22.3, pnpm 11.25.0, Next 16.5.3, React/React DOM 19.3.1, TS 6.0.3, ESLint 9.39.5, Prettier 3.10.3. Runtime hanya 3 dependency; tooling hanya compiler/type/lint/format yang dipakai.
+- Verifikasi lulus: pnpm install --frozen-lockfile; pnpm typecheck; pnpm lint (0 warning); pnpm format:check; pnpm build; pnpm audit --prod --audit-level=high; pnpm audit --audit-level=high. Kedua audit melaporkan tidak ada known vulnerabilities.
+- Smoke produksi pada 127.0.0.1:3107: GET / = 200, title/h1/lang=id benar, X-Powered-By tidak ada, route asing = 404. Smoke development pada 3108: GET / = 200. Kedua server uji dihentikan sesudah verifikasi.
+- Startup Next.js diverifikasi tidak mengubah AGENTS.md setelah agentRules/agentUpgrade dimatikan. allowJs:false mencegah typegen mengubah konfigurasi/format; root Turbopack eksplisit menghindari lockfile folder induk.
+- CI menggunakan action yang dipin SHA dan Node dari .node-version. File workflow tersedia dan perintahnya lulus lokal; workflow GitHub belum dijalankan karena tidak ada push/PR pada sesi ini.
+- Batas: tidak ada unit test karena belum ada logika bisnis. Uji perangkat/tema/aksesibilitas visual menyeluruh belum menjadi klaim fase ini; tampilan/tema adalah fase 01. Supabase, auth, i18n, PWA, OCR, billing dan migration tidak dikerjakan.
+
+Review security pada perubahan fase ini:
+
+| Kontrol | Hasil | Bukti |
+|---|---|---|
+| Dependency dan versi | PASS | Runtime 3 dependency, versi exact + lockfile; audit produksi dan seluruh dependency bersih |
+| Secret/generated files | PASS | Tidak membuat env/credential; git check-ignore memverifikasi .env, .env.local, .env.production, node_modules, .next, next-env dan tsbuildinfo |
+| Mutasi/data finansial/RLS/Storage | N/A | Belum ada backend, user input atau database pada fase 00 |
+| Browser/static content | PASS | Halaman Server Component sederhana, tanpa HTML mentah, script pihak ketiga, data pribadi atau service worker |
+| CI/operasional | PASS | contents:read, action SHA tetap, frozen lockfile, tanpa credential persistence atau deployment |
+| Lifecycle/privileged/admin/push | N/A | Tidak ada consumer atau fasilitas tersebut |
+
+- Langkah berikutnya: fase 01 hanya atas instruksi baru. Berhenti pada hasil fase 00.
+
+
+### 2026-12-22 — Prioritas penggunaan pribadi (v2.2)
+
+- Pemilik ingin memakai sendiri dan menguji seluruh fitur pribadi sebelum komersialisasi/deployment.
+- Menandai 27, 52–55, 59, 63–64 deferred; 57 fase personal tetap todo, berikutnya 00. Nomor fase tidak berubah.
+- Memutus dependency billing/admin dari upload, skenario KPR, rencana nikah, shared expense, PDF/Excel, export pribadi dan pengujian PWA.
+- Tidak ada paywall atau fake Pro. Auth/RLS/ownership/private Storage, pengujian data, tanpa OCR dan anggaran 0 tetap berlaku.
+- Sesi ini hanya menyelaraskan dokumen; belum menjalankan fase 00, membeli layanan atau melakukan deployment.
+- Verifikasi struktur, link, status dan dependency jalur personal dicatat pada pemeriksaan dokumen.
+
+### 2026-12-22 — Upload manual tanpa OCR (roadmap v2.1)
+
+- Atas instruksi pemilik, OCR/AI dihapus dari scope aktif; gambar hanya lampiran dan semua angka/tanggal manual.
+- Menghapus fase ekstraksi, mengganti alur screenshot/struk dengan upload biasa, menomori ulang menjadi 65 fase 00–64. Fase berikutnya tetap 00, todo.
+- Membersihkan kolom/enum/source/kuota/metrik OCR dari target schema/PRD, menambahkan skill image-upload serta aturan anggaran tambahan 0.
+- ADR-020 membatalkan keputusan OCR lama. Riwayat tetap ditandai sebagai sejarah, bukan instruksi aktif.
+- Sesi ini hanya mengubah dokumen; tidak membuat panggilan AI, resource berbayar atau migration hosted.
+- Verifikasi: 65 fase, 65 status todo, seluruh prasyarat/tautan lokal valid; tidak ada skill OCR atau fase 65 tersisa. Pemeriksaan difokuskan dokumen, karena aplikasi belum dibangun. Log reset berikut memakai roadmap v2 lama yang sudah digantikan.
+
+### 2026-12-22 — Reset konteks dan roadmap v2
+
+- Membaca seluruh 36 file ai-context v1: PRD, 5 spesifikasi, 15 prompt fase + overview, 9 skill, README/AGENTS dan 3 memory.
+- Mengganti 15 fase besar dengan 66 fase kecil. Fase membuat skema/izin/server/UI/tes hanya untuk hasilnya sendiri.
+- Menyelaraskan aturan selesai, workflow, pembacaan env, pemasangan dependency, serta pembagian tabel/bucket/helper per fitur.
+- Menjaga target PWA Free/Pro; provider pembayaran/harga dan white-label tetap keputusan lanjutan, bukan dependency fondasi.
+- Mengarsipkan status v1 dan menambahkan ADR reset. Belum membuat aplikasi, menjalankan tes aplikasi, atau menerapkan migration hosted pada sesi ini.
+- Verifikasi dokumen: 90 file Markdown, 66 prompt fase (140–196 kata, rata-rata 165), 66 baris todo dan 671 tautan lokal valid; tidak ada dependency hilang/maju. git diff --check lulus. Belum ada aplikasi untuk diuji.
+
+## Format entri berikutnya
+
+~~~text
 ### YYYY-MM-DD — Fase XX
-- Selesai: ...
-- Belum: ...
-- Keputusan/temuan: ... (juga catat di decisions.md / Gotchas bila perlu)
-- Langkah berikutnya: ...
-```
+- Selesai: hasil yang bisa dicoba + file/kontrak utama.
+- Bukti: perintah, jumlah tes relevan, hasil, dan lingkungan.
+- Belum/blocked: alasan spesifik dan pekerjaan yang menunggu.
+- Kebersihan: dependency/file/abstraksi yang benar-benar dipakai; sisa yang diketahui.
+- Perubahan kontrak/keputusan: referensi spec/ADR bila ada.
+- Langkah berikutnya: hanya rekomendasi; jangan otomatis melanjutkan fase lain.
+~~~

@@ -5,6 +5,11 @@ description: Cara menangani nominal uang (minor unit + currency), format angka/t
 
 # Money & i18n
 
+## Scope v2.2
+
+Bahasa hadir fase 02. Helper uang/AmountText/AmountInput diperkenalkan fase 08 ketika field penghasilan memakai; buat hanya fungsi yang langsung dikonsumsi. API di bawah adalah target akhir, bukan kewajiban semua helper pada fase 08. allocate baru ditambahkan saat pembagian dibutuhkan; config regional mortgage/inflasi baru pada kalkulator terkait. Tidak membuat data/default semua negara atau modul yang hanya diuji tanpa consumer fitur. Skema uang dan precision tetap wajib sejak nominal pertama.
+
+
 ## Uang
 Contoh agar terbayang: Rp 1.500.000 → `{ amountMinor: 1500000n, currency: 'IDR' }`. $15.99 → `{ amountMinor: 1599n, currency: 'USD' }`. Disimpan sebagai bilangan bulat satuan terkecil, sehingga tidak pernah ada 0,1 + 0,2 = 0,30000000000000004.
 

@@ -1,25 +1,30 @@
-# Fase 07 — Dashboard
+# Fase 07 — Lupa dan ganti password
 
-## Tujuan
-Beranda yang menjawab "kita sudah sampai mana?" dalam 5 detik.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §7.8 DASH · `specs/design-system.md` §1, §6–7 · skill `ui-components`, `finance-formulas` §7.
+Hasil: Email reset mengarah ke locale yang benar dan password baru bisa dipakai.
+Prasyarat: [06](phase-06.md)
 
-## Tugas
-1. RPC `get_dashboard_summary(ws, from, to)` — satu round trip: total terverifikasi, total tercatat, kontribusi per anggota, progres per grup (+ rata 3 bulan), tren 12 bulan, rekening belum snapshot bulan ini. View pendukung pakai `security_invoker`.
-2. Layout mobile (urutan): Kartu total (display, count-up, dua angka berdampingan: "Terverifikasi" & "Tercatat", info ⓘ menjelaskan bedanya) → banner pengingat snapshot bila ada yang belum → progres grup (kartu horizontal scroll) → kontribusi (donut, warna person-a/person-b, label "kontribusi kalian") → tren (area chart) → aktivitas terakhir.
-3. Desktop: grid 12 kolom sesuai skill `ui-components`.
-4. Mode sembunyikan nominal (ikon mata, simpan di localStorage) berlaku untuk semua `AmountText`.
-5. Filter periode (bulan ini, 3/6/12 bulan, custom), anggota, grup.
-6. Skeleton untuk tiap kartu; empty state dashboard baru dengan langkah "mulai dari sini".
-7. Ruang untuk kartu streak/level/badge (placeholder, diisi fase 11).
+## Baca seperlunya
 
-## Di luar scope
-Gamifikasi (11).
+- [PRD](../prd/PRD.md): AUTH-02.
+- Spesifikasi: [security.md](../specs/security.md) §2 Auth/Server.
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
 
-## Acceptance criteria
-- [ ] Dashboard memuat dengan 1 query utama (cek Network/log); LCP < 2,5 dtk di throttling "Fast 4G".
-- [ ] Angka dashboard sama dengan perhitungan manual dari seed (tulis tes integrasi RPC).
-- [ ] Chart punya ringkasan teks untuk pembaca layar.
-- [ ] Tampilan rapi di 360 / 768 / 1280 px, light & dark.
+## Kerjakan
+
+1. Buat permintaan reset, email recovery en/id, dan formulir password baru.
+2. Validasi token melalui POST dari origin aplikasi; beri referrer-policy yang sesuai.
+3. Samakan respons email terdaftar/tidak terdaftar; tutup sesi lama setelah perubahan sesuai kemampuan Auth.
+
+## Selesai jika
+
+- [ ] Email reset mengarah ke locale yang benar dan password baru bisa dipakai.
+- [ ] Token salah/kedaluwarsa ditangani tanpa detail internal.
+- [ ] Password lama ditolak; respons tidak mengungkap keberadaan akun.
+
+Verifikasi khusus: E2E email lokal lengkap, invalid token, dan respons generik.
+
+Di luar fase: Profil, MFA, atau provider login lain.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

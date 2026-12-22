@@ -1,5 +1,10 @@
 # Design System
 
+## 0. Cara memakai spesifikasi pada roadmap v2.2
+
+Dokumen ini adalah kontrak produk akhir, bukan instruksi membangun semua bagian sekarang. Alokasi dan urutan aktif ada di [overview](../phases/00-overview.md). Buat hanya bagian yang langsung dipakai fitur berjalan; kontrol keamanan untuk bagian itu harus lengkap sejak awal. Jangan membuat stub, helper, tabel atau UI masa depan supaya dokumen tampak sudah terimplementasi.
+
+
 ## 1. Konsep: "Calm money, warm moments"
 Uang itu topik yang bikin tegang. Jadi tampilan dasar **tenang dan netral** (seperti buku catatan bersih), sedangkan momen pencapaian **hangat dan meriah** (confetti, maskot, warna amber).
 Bayangkan kafe minimalis: dinding krem, meja kayu, semuanya kalem — lalu barista berteriak riang saat pesananmu jadi. Tenang 95% waktu, meriah di 5% momen yang tepat.
@@ -9,7 +14,7 @@ Prinsip:
 2. **Satu aksi utama per layar.** Contoh: di Beranda, tombol utama adalah "+ Setor".
 3. **Bingkai "kita", bukan "aku vs kamu".** Kontribusi ditampilkan berdampingan dan setara, tanpa peringkat.
 4. **Tidak menghakimi.** Tidak ada merah besar karena "kurang menabung". Merah hanya untuk error & aksi destruktif.
-5. **Cepat dicatat.** Form muncul sebagai bottom sheet, field minimum, autofill dari OCR.
+5. **Cepat dicatat.** Form muncul sebagai bottom sheet, field minimum, isian manual dan lampiran gambar opsional.
 
 ## 2. Warna (token CSS variable, dipakai lewat Tailwind)
 Palet logo Vow: Deep Indigo `#28265E`, Coral `#FF6B55`, Rose Gold `#FFA089`, dan Warm Off-White `#F8F7F4`. Indigo dan off-white menjadi dasar UI. Warna turunan coral dan rose gold dipakai untuk perayaan dan warna anggota. Gunakan varian token untuk teks agar kontras tetap memadai.
@@ -62,7 +67,6 @@ Semua pasangan teks/latar wajib lolos WCAG AA (cek dengan alat kontras saat mena
 - **AmountText**: satu-satunya cara menampilkan uang; otomatis format locale, tabular-nums, menghormati mode sembunyi (`•••••`).
 - **AmountInput**: input sesuai locale, keyboard numerik (`inputMode="decimal"`), preview format.
 - **GoalCard**: ikon + nama + progress bar + "Rp X dari Rp Y" + estimasi tanggal.
-- **ConfidenceField**: field hasil OCR, latar kuning + teks "cek lagi" bila confidence rendah.
 - **EmptyState**: maskot + kalimat hangat + 1 tombol aksi.
 - **ConfirmDialog**: untuk aksi destruktif; hapus workspace butuh ketik nama.
 - Loading: skeleton (bukan spinner) untuk konten; spinner kecil hanya di tombol.
@@ -90,3 +94,7 @@ Semua pasangan teks/latar wajib lolos WCAG AA (cek dengan alat kontras saat mena
 - Chart punya ringkasan teks (`<figcaption>` atau tabel tersembunyi untuk pembaca layar).
 - Warna tidak pernah satu-satunya pembawa makna (status DTI = warna + ikon + teks).
 - Target sentuh ≥ 44×44 px.
+
+## 10. Implementasi minimal v2.2
+
+Fase 01 menerapkan token/tema, 02 terjemahan, 11 navigasi untuk halaman yang sudah ada. Komponen hanya ditambahkan ketika dirender. Halaman awal boleh sederhana; jangan membuat seluruh katalog shadcn atau menu belum berfungsi. Form sederhana dapat berupa halaman/form native; Drawer/RHF/ResponsiveModal hanya ditambahkan bila interaksi membutuhkan, bukan syarat semua form. Navigasi berkembang bersama fitur. Optimistic update hanya bila ownership/rollback jelas; hasil server yang benar lebih penting daripada animasi. Gunakan teks/ikon sederhana untuk empty state sampai maskot 44 hadir. Motion/konfeti tidak dipasang sebelum konsumen animasi/perayaan.

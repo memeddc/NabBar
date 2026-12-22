@@ -1,72 +1,58 @@
-# ai-context — Folder Referensi AI
+# Nabung Bareng — konteks kerja
 
-Folder ini adalah **sumber kebenaran** proyek *Nabung Bareng* (nama sementara) untuk AI coding agent (Claude Code, Cursor, Copilot, dll) dan untuk manusia.
-Ibaratnya buku panduan karyawan baru: siapa pun yang masuk (AI atau orang) baca ini dulu, baru boleh ngoding.
+PWA tabungan pasangan dengan rekening tetap terpisah. Input keuangan manual dan gambar hanya bukti, tanpa OCR/AI. Target sekarang pakai sendiri dan uji semua fitur personal. SaaS Free/Pro serta deployment publik menjadi tahap setelahnya.
 
-## Struktur
+**Roadmap aktif: v2.2, fase 00–64, mulai ulang dari 00.** Riwayat v1 hanya referensi, bukan status kode saat ini.
 
-```
-ai-context/
-├── README.md                ← file ini: cara pakai
-├── memory/
-│   ├── MEMORY.md            ← ingatan proyek: stack, konvensi, aturan mati, gotcha
-│   ├── decisions.md         ← log keputusan arsitektur (ADR)
-│   └── progress.md          ← status tiap fase + log sesi
-├── prd/
-│   └── PRD.md               ← Product Requirement Document (APA yang dibangun & KENAPA)
-├── specs/
-│   ├── database.md          ← skema DB lengkap, fungsi RPC, storage
-│   ├── rbac.md              ← matriks role × aksi
-│   ├── security.md          ← threat model + kontrol keamanan wajib
-│   ├── design-system.md     ← warna, tipografi, layout, komponen, nada bahasa
-│   └── gamification.md      ← mekanik gamifikasi + library copy notifikasi
-├── skills/                  ← instruksi spesifik "cara mengerjakan X" (format Claude Code skill)
-│   ├── feature-workflow/    ← alur wajib setiap fitur dari DB sampai UI
-│   ├── supabase-db/         ← migration, RLS, RPC, trigger
-│   ├── secure-server-code/  ← server action & route handler yang aman
-│   ├── money-and-i18n/      ← uang (minor unit) & terjemahan
-│   ├── ui-components/       ← cara bikin UI sesuai design system
-│   ├── ocr-upload/          ← upload foto + OCR autofill
-│   ├── finance-formulas/    ← KPR, SAW, PMT, rekonsiliasi
-│   ├── notifications-gamification/
-│   └── security-review/     ← checklist sebelum PR di-merge
-└── phases/
-    ├── 00-overview.md       ← peta fase + Definition of Done umum
-    └── phase-00.md … phase-14.md  ← prompt per fase
-```
+## Prioritas sekarang
 
-## Cara pakai
+Baca [scope personal](specs/personal-testing.md). Kerjakan jalur personal tanpa paywall; paket 27, admin 52–55, legal publik 59 dan produksi 63–64 ditunda. Nomor fase tetap 00–64, mulai 00. Tidak perlu hosting/domain/SMTP berbayar untuk memulai.
 
-1. Taruh folder `ai-context/` di **root repo**.
-2. Buat `CLAUDE.md` (untuk Claude Code) dan `AGENTS.md` (untuk agent lain) di root repo, isinya sama:
+## Mulai di sini
 
-   ```md
-   # Nabung Bareng
-   Sebelum mengerjakan apa pun: baca ai-context/README.md, lalu ai-context/memory/MEMORY.md.
-   Sumber kebenaran: ai-context/prd/PRD.md dan ai-context/specs/*. Kalau kode bertentangan dengan specs, specs yang menang — atau tanya dulu.
-   Pakai skill di ai-context/skills/ sesuai jenis pekerjaan (lihat daftar di MEMORY.md).
-   Setelah selesai satu tugas: update ai-context/memory/progress.md; keputusan baru → decisions.md; jebakan baru → bagian Gotchas di MEMORY.md.
-   DILARANG melonggarkan RLS, policy storage, atau aturan di specs/security.md tanpa persetujuan eksplisit dari Toto.
-   ```
+1. Baca [MEMORY](memory/MEMORY.md) dan [progress](memory/progress.md).
+2. Buka [peta fase dan aturan selesai](phases/00-overview.md), lalu file fase yang diminta.
+3. Baca hanya bagian [PRD](prd/PRD.md), spesifikasi dan skill yang dirujuk oleh fase itu.
+4. Kerjakan hasil fase secara utuh: schema/izin/server/UI/tes sesuai kebutuhan. Periksa hasil, catat progress, lalu berhenti.
 
-3. Supaya skill terbaca otomatis oleh Claude Code, hubungkan ke `.claude/skills`:
-   - macOS/Linux: `mkdir -p .claude && ln -s ../ai-context/skills .claude/skills`
-   - Windows: salin folder `ai-context/skills` ke `.claude/skills` (ulangi kalau ada perubahan skill).
-4. Kerjakan **satu fase per sesi/branch/PR**. Prompt yang di-paste ke agent cukup:
+Prompt singkat:
 
-   ```
-   Kerjakan ai-context/phases/phase-03.md. Ikuti Definition of Done di ai-context/phases/00-overview.md.
-   Berhenti setelah acceptance criteria terpenuhi dan laporkan hasilnya.
-   ```
+~~~text
+Kerjakan ai-context/phases/phase-00.md.
+Ikuti ai-context/README.md. Selesaikan fase ini saja, verifikasi, lalu update progress.
+~~~
 
-5. Setelah fase selesai: review PR pakai skill `security-review`, merge, lalu lanjut fase berikutnya.
+## Dokumen mana untuk apa
 
-## Urutan baca untuk agent
+| Dokumen | Isi |
+|---|---|
+| [PRD](prd/PRD.md) | Produk, fitur yang disetujui, non-tujuan dan backlog |
+| [Roadmap](phases/00-overview.md) | Urutan implementasi dan dependency; satu hasil per fase |
+| [Database](specs/database.md) | Kontrak skema akhir + kapan bagian itu dibangun |
+| [RBAC](specs/rbac.md), [security](specs/security.md) | Aturan akses/keamanan sejak fitur terkait pertama muncul |
+| [Design](specs/design-system.md), [gamification](specs/gamification.md) | Perilaku dan tampilan fitur terkait; bukan perintah membuat semuanya |
+| [Skill workflow](skills/feature-workflow/SKILL.md) | Alur pengerjaan ringkas; skill lain dipakai bila relevan |
+| [Keputusan](memory/decisions.md) | ADR; keputusan v2.2 terbaru menggantikan bagian lama yang disebut eksplisit |
+| [Riwayat v1](memory/history-v1.md) | Catatan implementasi lama yang tidak mengesahkan kode baru |
+| [Pembayaran nanti](future/payments.md) | Batas kesiapan berbayar dan keputusan yang belum dibuat |
 
-`memory/MEMORY.md` → `phases/phase-XX.md` (tugas saat ini) → bagian PRD yang dirujuk fase → `specs/` yang dirujuk → skill yang relevan.
-Tidak perlu membaca semua file setiap kali; ikuti rujukan di file fase.
+## Clean code sejak awal
 
-## Aturan menjaga folder ini
+- Buat folder/file, komponen, library, tabel, RPC, enum, bucket, job, dan env **ketika ada pemakai pada fase berjalan**.
+- Pilih alur langsung dengan tanggung jawab jelas; ekstrak abstraksi setelah ada pengulangan nyata, bukan demi kemungkinan fitur lain.
+- Satu project Supabase dan branding Vow. Isolasi workspace tetap wajib. Jangan membuat resolver multi-tenant dedicated/white-label.
+- Server-first, TypeScript strict, validasi ketat, uang minor unit, query berkolom eksplisit, dan penamaan konsisten.
+- Jangan menambahkan after-save hook kosong, guard palsu, adapter multi-provider, disabled menu fitur masa depan, atau seed pada data cloud.
+- Clean code bukan alasan menulis ulang migration yang sudah diterapkan, menghapus data remote, atau melemahkan RLS.
 
-- PRD berubah kalau **kebutuhan produk** berubah. Specs berubah kalau **desain teknis** berubah. Keduanya diubah lewat PR, bukan diam-diam.
-- Fitur di bagian *Backlog (belum dikonfirmasi)* di PRD **tidak boleh dikerjakan** sampai dipindah ke scope.
+## Sumber kebenaran
+
+Instruksi pemilik menentukan scope. PRD menetapkan kebutuhan; spesifikasi menetapkan invariant; roadmap v2.2 menetapkan waktu implementasi. Jika dependency belum ada, laporkan dan perbaiki rencana sempit itu. Jangan membangun satu fondasi database besar untuk semua fitur.
+
+Keamanan fitur yang sudah tersedia wajib lengkap. Penundaan implementasi fitur masa depan bukan izin menunda keamanan fitur saat ini. Detail keputusan baru dicatat di ADR; pertanyaan hanya untuk ambiguitas yang benar-benar menghalangi pekerjaan.
+
+Fase 00–02 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; berikutnya fase 03, belum dimulai. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–02.
+
+## Scope terbaru dan biaya
+
+OCR/AI dinonaktifkan sepenuhnya dari scope aktif. Tidak ada SDK/key/provider/endpoint ekstraksi, confidence atau kuota OCR. Gunakan [image-upload](skills/image-upload/SKILL.md) untuk foto bukti dengan isian manual. Agent tidak boleh menambah biaya API, subscription vendor atau auto-upgrade; ikuti [anggaran operasi](specs/operating-budget.md). Paket Free/Pro untuk pengguna tetap rencana bisnis produk, bukan kewajiban berlangganan layanan pihak ketiga.

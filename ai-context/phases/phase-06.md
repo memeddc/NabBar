@@ -1,24 +1,30 @@
-# Fase 06 — Snapshot Saldo Bulanan + Rekonsiliasi
+# Fase 06 — Login, sesi, dan logout
 
-## Tujuan
-Setiap bulan pasangan memotret saldo rekening, dan aplikasi menunjukkan apakah catatan cocok dengan kenyataan — seperti mencocokkan isi dompet dengan catatan belanja.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §7.7 SNAP · skill `finance-formulas` §9, `ocr-upload` · `specs/database.md` balance_snapshots.
+Hasil: Login terverifikasi bertahan setelah refresh; logout menutup akses halaman terlindungi.
+Prasyarat: [05](phase-05.md)
 
-## Tugas
-1. Halaman `/(app)/balances`: daftar rekening per anggota untuk periode terpilih (default bulan ini), status: ✓ sudah / ⏳ belum.
-2. Alur upload snapshot: `ProofCapture` dengan `kind=balance` → autofill saldo & tanggal → pilih periode (default bulan dari tanggal screenshot) → simpan. Satu snapshot per rekening per periode; upload ulang = ganti (yang lama soft delete).
-3. RPC `get_reconciliation(ws, period)` + `lib/finance/reconcile.ts` (dipakai juga untuk test): per rekening → tercatat, snapshot, selisih.
-4. Tampilan rekonsiliasi: kartu per rekening dengan selisih dan penjelasan bahasa awam; selisih 0 → centang hijau "Cocok!".
-5. Aksi "Catat selisih sebagai transaksi" (RPC `record_reconciliation_adjustment`, `source='reconciliation'`), hanya pemilik rekening.
-6. Riwayat snapshot per rekening (grafik garis kecil saldo 12 bulan).
+## Baca seperlunya
 
-## Di luar scope
-Pengingat push (fase 11); badge `perfect_match` (fase 11).
+- [PRD](../prd/PRD.md): AUTH-02.
+- Spesifikasi: [security.md](../specs/security.md) §2 Auth dan Client & PWA.
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
 
-## Acceptance criteria
-- [ ] Data seed menampilkan minimal satu selisih positif dan satu selisih nol.
-- [ ] Mencatat selisih membuat selisih periode itu menjadi 0.
-- [ ] Partner tidak bisa mengunggah snapshot untuk rekening owner.
-- [ ] Test unit rekonsiliasi (termasuk transaksi terhapus & transaksi sebelum `opening_date`).
+## Kerjakan
+
+1. Buat login/logout, refresh sesi @supabase/ssr, cookie HttpOnly/Secure/SameSite, dan requireUser yang memvalidasi getUser().
+2. Lindungi route aplikasi yang sudah ada; profil hilang, sesi invalid, belum verifikasi, atau is_blocked ditolak.
+3. Tampilkan halaman akun minimal yang benar-benar dipakai untuk logout; bersihkan state privat ketika keluar.
+
+## Selesai jika
+
+- [ ] Login terverifikasi bertahan setelah refresh; logout menutup akses halaman terlindungi.
+- [ ] User blocked ditolak oleh server dan akses data, bukan hanya UI.
+- [ ] Pesan login generik; sesi tidak dibaca JavaScript browser.
+
+Verifikasi khusus: E2E login/logout, refresh, cookie, user belum verifikasi, dan profil blocked.
+
+Di luar fase: Guard admin/member palsu, route dashboard finansial kosong, dan MFA.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

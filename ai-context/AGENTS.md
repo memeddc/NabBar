@@ -1,88 +1,30 @@
-\# Nabung Bareng
+# Instruksi agent — roadmap v2.2
 
+## Sebelum bekerja
 
+Baca README, MEMORY, progress dan overview. Buka satu file fase yang diminta, lalu bagian PRD/spec/skill yang dirujuk. Jangan memuat seluruh konteks setiap sesi bila tugasnya sempit.
 
-\## Mulai setiap tugas
+## Saat mengerjakan
 
+- Satu fase = satu hasil yang bisa dipakai. Tulis rencana singkat, kerjakan semua lapisan yang diperlukan, lalu berhenti.
+- Angka fase aktif adalah 00–64 dari roadmap v2.2. Jangan memakai makna fase lama.
+- Jangan membuat implementasi fitur berikutnya hanya karena tercantum di spesifikasi final.
+- Buat skema dan RLS bersama fitur. Mutasi membership via RPC, uang minor unit, getUser di server, Storage privat, dan error aman tetap wajib.
+- Gunakan satu project Supabase. Tidak ada white-label resolver, provider registry, admin helper atau hook kosong sebelum ada kebutuhan nyata.
+- Dependency, script, komponen dan env ditambahkan ketika dipakai; hapus yang ditinggalkan perubahan ini. Jangan mengarang hasil pemeriksaan.
 
+## Verifikasi dan catatan
 
-Baca `ai-context/README.md`, lalu `ai-context/memory/MEMORY.md` sebelum mengubah kode.
+Ikuti aturan selesai overview dan security-review sesuai diff. Catat N/A untuk pemeriksaan yang belum berlaku. Jika integrasi/prasyarat belum tersedia, catat blocked dan selesaikan pekerjaan independen yang bisa diverifikasi.
 
+Update progress setelah tugas; ADR bila keputusan berubah, MEMORY bila status/gotcha berubah, spec bila kontrak berubah. Satu branch/PR per fase bila tersedia; tidak otomatis commit/merge/deploy di luar otorisasi pengguna.
 
+## Batas operasional
 
-Jika tugas menunjuk sebuah fase, baca `ai-context/phases/00-overview.md` untuk
+Jangan mengubah file credential pengguna, mencetak key, menonaktifkan RLS, atau memakai service role untuk request biasa. Persetujuan Toto diperlukan untuk pelonggaran kontrol keamanan; jangan meminta persetujuan ulang untuk pekerjaan yang sudah jelas diotorisasi.
 
-Definition of Done umum dan `ai-context/phases/phase-XX.md` untuk lingkup dan
+Roadmap dimulai ulang bukan instruksi reset Supabase hosted. Inventaris kondisi remote sebelum migration; hanya reset database lokal yang terisolasi. Arsip dan migration v1 tidak disalin kembali ke aplikasi baru tanpa review kebutuhan fase aktif.
 
-kriteria penerimaan fase. Lanjutkan ke bagian PRD, spesifikasi, dan skill yang
+- Keputusan terbaru: tanpa OCR/AI. Gambar hanya lampiran, semua nominal/tanggal manual. Jangan menambahkan key/SDK/endpoint ekstraksi atau layanan/upgrade berbayar. Baca ai-context/specs/operating-budget.md (relatif root repo).
 
-dirujuk oleh fase tersebut. Untuk tugas di luar fase, baca dokumen yang relevan
-
-dengan perubahan yang diminta.
-
-
-
-Gunakan daftar di `ai-context/memory/MEMORY.md` untuk memilih skill, lalu buka
-
-instruksinya langsung di `ai-context/skills/`.
-
-
-
-\## Sumber kebenaran proyek
-
-
-
-\- `ai-context/prd/PRD.md` menetapkan kebutuhan produk dan lingkup fitur.
-
-\- `ai-context/specs/` menetapkan desain teknis dan perilaku yang diharapkan.
-
-\- Jika kode berbeda dari spesifikasi, ikuti spesifikasi. Minta konfirmasi jika
-
-&#x20; spesifikasi ambigu atau perubahan membutuhkan penyimpangan.
-
-\- Kerjakan fitur di bagian \*Backlog (belum dikonfirmasi)\* hanya setelah fitur
-
-&#x20; tersebut dipindahkan ke lingkup aktif.
-
-\- Perbarui PRD melalui pull request saat kebutuhan produk berubah. Perbarui
-
-&#x20; spesifikasi melalui pull request saat desain teknis berubah.
-
-
-
-\## Keamanan
-
-
-
-Jangan melonggarkan Row Level Security (RLS), kebijakan storage, atau kontrol
-
-di `ai-context/specs/security.md` tanpa persetujuan eksplisit dari Toto.
-
-
-
-\## Pengerjaan fase
-
-
-
-Kerjakan satu fase per sesi, branch, dan pull request. Verifikasi kriteria
-
-penerimaan fase dan Definition of Done umum, laporkan hasilnya, lalu berhenti.
-
-Gunakan skill `security-review` saat meninjau pull request fase sebelum merge.
-
-Lanjutkan ke fase berikutnya setelah pull request fase tersebut di-merge.
-
-
-
-\## Catatan setelah tugas
-
-
-
-\- Perbarui `ai-context/memory/progress.md` dengan hasil tugas dan status fase
-
-&#x20; jika relevan.
-
-\- Catat keputusan arsitektur baru di `ai-context/memory/decisions.md`.
-
-\- Catat gotcha baru di bagian \*\*Gotchas\*\* di `ai-context/memory/MEMORY.md`.
-
+- Prioritas terbaru: penggunaan pribadi dan testing lokal. Ikuti ai-context/specs/personal-testing.md (relatif root repo). Fase 27, 52–55, 59, 63–64 ditunda. Jangan membuat paywall/langganan, admin platform atau deployment publik sebelum tahap itu diminta; keamanan per fitur dan anggaran tetap berlaku.

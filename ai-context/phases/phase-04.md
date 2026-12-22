@@ -1,27 +1,32 @@
-# Fase 04 — Transaksi Manual, Riwayat, Log Aktivitas
+# Fase 04 — Koneksi Supabase dan tooling database
 
-## Tujuan
-Pasangan bisa mencatat setoran/penarikan secara manual, memindah saldo antar grup, melihat riwayat, dan melihat siapa mengubah apa.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §7.5 TXN, §7.4 GRP-03 · `specs/database.md` transactions, activity_logs · skill `feature-workflow`, `money-and-i18n`.
+Hasil: Konfigurasi valid tersambung ke project yang dimaksud; credential tidak dicetak.
+Prasyarat: [03](phase-03.md)
 
-## Tugas
-1. **Sheet "+ Setor"**: dua pilihan besar "Foto bukti" (tombol nonaktif dengan label "segera" sampai fase 05) & "Isi manual".
-2. **Form transaksi**: tipe (setoran/penarikan, segmented control), rekening (hanya milik sendiri), grup, nominal (`AmountInput`), tanggal (default hari ini, timezone user), catatan. Validasi bersama client-server.
-3. **Server actions**: `createTransaction`, `updateTransaction` (hanya milik sendiri), `deleteTransaction` (RPC soft delete), `transferBetweenGroups` (RPC).
-4. **Riwayat** `/(app)/transactions`: dikelompokkan per tanggal, chip filter (anggota, grup, rekening, tipe, rentang tanggal), infinite scroll cursor, avatar pemilik di tiap item, ikon bukti bila ada. Detail transaksi di sheet: semua field + tombol edit/hapus bila milik sendiri.
-5. **Detail grup**: header progres + riwayat transaksi grup + tombol "Pindah saldo".
-6. **Log aktivitas** `/(app)/activity`: timeline "Sari mengubah setoran Rumah: Rp 1.000.000 → Rp 1.200.000 · 2 jam lalu", difilter per entitas & anggota. Diff hanya field yang berubah; nominal lewat `AmountText`.
-7. Optimistic update + toast; haptic ringan Android saat simpan.
+## Baca seperlunya
 
-## Di luar scope
-OCR (05), snapshot (06), achievement (11 — tapi siapkan titik panggil `afterTransactionSaved()` yang masih no-op).
+- [PRD](../prd/PRD.md): Fondasi backend.
+- Spesifikasi: [database.md](../specs/database.md) §0–1.
+- Spesifikasi: [security.md](../specs/security.md) §2 Database dan Operasional.
+- Skill: [supabase-db](../skills/supabase-db/SKILL.md).
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
 
-## Acceptance criteria
-- [ ] Mencatat setoran manual ≤ 4 tap setelah sheet terbuka (rekening & grup terakhir dipakai jadi default).
-- [ ] Partner tidak bisa edit/hapus transaksi owner (UI tidak menampilkan, action ditolak, RLS menolak).
-- [ ] Transaksi terhapus hilang dari riwayat & perhitungan, tetapi muncul di log aktivitas sebagai "menghapus".
-- [ ] Pindah saldo menghasilkan 2 transaksi dengan `reference_id` sama, total keseluruhan tidak berubah.
-- [ ] Filter + infinite scroll bekerja dengan seed 6 bulan.
-- [ ] Test unit untuk validasi & mapping; E2E tambah-edit-hapus.
+## Kerjakan
+
+1. Konfigurasikan Supabase CLI lokal, script reset lokal/test RLS/db lint/generate types, serta panduan akses cloud.
+2. Buat konfigurasi server untuk NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, dan NEXT_PUBLIC_APP_URL; contoh env hanya memuat variabel yang dipakai.
+3. Jalankan aplikasi lokal; gunakan Supabase lokal atau project testing yang sudah diotorisasi, tanpa membuat resource berbayar. Uji koneksi dengan operasi baca yang tidak mengubah data. Client server dibuat saat dibutuhkan; jangan membuat client admin atau resolver white-label.
+
+## Selesai jika
+
+- [ ] Konfigurasi valid tersambung ke project yang dimaksud; credential tidak dicetak.
+- [ ] Env kosong menghasilkan petunjuk konfigurasi yang jelas, tanpa mengarang koneksi sukses.
+- [ ] Perintah lokal dan cloud dibedakan; reset lokal tidak bisa salah diarahkan ke hosted.
+
+Verifikasi khusus: Validasi konfigurasi dan koneksi nyata bila credential tersedia; blokir penerapan cloud jika akses DB belum ada.
+
+Di luar fase: Tabel aplikasi, semua enum sekaligus, billing, Storage, pg_cron, pg_net, dan reset cloud.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

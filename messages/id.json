@@ -1,0 +1,30 @@
+{
+  "app": {
+    "brand": "Nabung Bareng",
+    "description": "Ruang untuk merencanakan tabungan bersama."
+  },
+  "home": {
+    "eyebrow": "Ruang untuk berdua",
+    "title": "Rencana besar.<br></br>Langkah kecil, bersama.",
+    "description": "Ruang untuk merencanakan tabungan bersama. Pelan-pelan, sesuai langkah kalian.",
+    "footer": "Satu langkah kecil, untuk rencana yang besar."
+  },
+  "appearance": {
+    "title": "Tampilan yang nyaman",
+    "description": "Pilih terang, gelap, atau ikuti pengaturan perangkat.",
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Sistem",
+    "saved": "Pilihan tampilan tersimpan di perangkat ini."
+  },
+  "language": {
+    "label": "Bahasa",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "description": "Halaman yang kalian cari tidak ada di sini.",
+    "back": "Kembali ke beranda"
+  }
+}

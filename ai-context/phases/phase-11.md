@@ -1,37 +1,32 @@
-# Fase 11 — Notifikasi (In-app + Push) & Gamifikasi
+# Fase 11 — Navigasi aplikasi dan workspace aktif
 
-## Tujuan
-Membuat menabung jadi kebiasaan yang menyenangkan: pengingat tepat waktu dengan copy lucu, streak, badge, level, perayaan yang bikin senyum, dan rekap bulanan bergaya story.
+Status jalur: **aktif untuk penggunaan pribadi**. Ikuti [scope personal](../specs/personal-testing.md).
 
-## Baca dulu
-PRD §7.13 · `specs/gamification.md` (seluruhnya) · skill `notifications-gamification` · ADR-007, ADR-013 · `specs/security.md` T13, T14.
+Hasil: Pindah workspace menampilkan data yang tepat tanpa mencampur cache.
+Prasyarat: [10](phase-10.md)
 
-## Tugas
-**Maskot**
-1. Buat SVG orisinal Koko & Kiki dengan 7 ekspresi (`components/mascot/`), dianimasikan dengan `motion`. Ganti placeholder maskot di seluruh aplikasi.
+## Baca seperlunya
 
-**Data**
-2. Migration: reminder_settings (lengkapi kolom), push_subscriptions, notifications, user_achievements, workspace_achievements, workspace_progress, member_streaks + RLS (data pribadi hanya milik user; progres workspace dibaca anggota, ditulis hanya oleh server/fungsi).
+- [PRD](../prd/PRD.md): WS-01, NFR responsif.
+- Spesifikasi: [design-system.md](../specs/design-system.md) §5–6.
+- Spesifikasi: [rbac.md](../specs/rbac.md) §4.
+- Skill: [ui-components](../skills/ui-components/SKILL.md).
+- Skill: [secure-server-code](../skills/secure-server-code/SKILL.md).
 
-**Gamifikasi**
-3. `lib/achievements/`: `definitions.ts` (badge, XP, level sesuai spec), `evaluate.ts` (idempoten). Sambungkan ke titik `afterTransactionSaved`, `afterSnapshotSaved`, `afterSettlement`, `afterScenarioSaved`.
-4. `CelebrationHost` + semua jenis perayaan; hormati reduced motion & `gamification_enabled`.
-5. UI: kartu streak & level di dashboard, halaman `/(app)/achievements` (badge terkunci tampil abu-abu dengan petunjuk), kartu bagikan.
-6. Rekap bulanan `/(app)/recap/[month]` dengan `StorySlides`.
+## Kerjakan
 
-**Notifikasi**
-7. Pusat notifikasi (lonceng + halaman), tandai dibaca, deep link.
-8. Web Push: layar penjelasan + izin, panduan install iOS, simpan/hapus subscription, service worker handler `push` & `notificationclick`.
-9. `POST /api/cron/reminders` (CRON_SECRET + timingSafeEqual) + `shouldSend` + pg_cron tiap jam (migration dengan URL dari setting DB, bukan hardcode secret di SQL — simpan secret di Supabase Vault).
-10. Copy notifikasi en & id sesuai library spec, 3+ varian per tipe, dirotasi.
-11. Pengaturan "Notifikasi & Keseruan".
+1. Buat AppShell dengan header, bottom navigation mobile/sidebar desktop; tautan hanya ke halaman yang sudah berfungsi.
+2. Tambahkan pemilihan workspace untuk user dengan beberapa membership; validasi cookie/parameter workspace di server.
+3. Tambahkan pemetaan izin untuk aksi yang sudah ada, serta empty state menuju tindakan yang tersedia.
 
-## Acceptance criteria
-- [ ] Setoran pertama → badge `first_deposit` + perayaan; menjalankan evaluasi dua kali tidak menggandakan XP/badge.
-- [ ] Grup melewati 50% → confetti; 100% → layar penuh + kartu bagikan tanpa nominal.
-- [ ] Kedua anggota setor di minggu yang sama → high five sekali.
-- [ ] Push diterima di Android Chrome & iOS (PWA ter-install) pada jam lokal yang dipilih; tidak terkirim di jam tenang.
-- [ ] Push tidak menampilkan nominal secara default.
-- [ ] `/api/cron/reminders` tanpa secret → 401.
-- [ ] Reduced motion → tanpa confetti, hanya toast.
-- [ ] Test unit `evaluate` & `shouldSend` lintas timezone.
+## Selesai jika
+
+- [ ] Pindah workspace menampilkan data yang tepat tanpa mencampur cache.
+- [ ] ID workspace dari client tidak pernah menggantikan requireMember.
+- [ ] Navigasi usable di 360/768/1280 px, kedua tema dan locale, tanpa tombol segera hadir.
+
+Verifikasi khusus: Browser ganti workspace dan request ID workspace asing.
+
+Di luar fase: Lonceng, tombol setor, atau menu fitur yang belum diimplementasikan.
+
+Ikuti [aturan selesai](00-overview.md#aturan-selesai), catat bukti di progress, lalu berhenti. Jangan lanjut ke fase berikutnya otomatis.

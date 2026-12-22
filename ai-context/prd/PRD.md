@@ -2,15 +2,26 @@
 
 | | |
 |---|---|
-| Versi | 1.0 |
+| Versi | 1.3 — roadmap v2.2, personal dahulu |
 | Pemilik | Toto |
 | Status | Disetujui untuk development (scope MVP + fitur terkonfirmasi) |
-| Terakhir diubah | 2026-12-10 |
+| Terakhir diubah | 2026-12-22 |
 
 ---
 
+## 0. Strategi pengerjaan sekarang
+
+**Prioritas pemilik sekarang: pakai sendiri dan testing fitur personal.** Jalur aktif/deferred ada di [personal-testing](../specs/personal-testing.md). Paket berbayar, paywall, admin platform dan deployment bukan prasyarat pengujian pribadi; scope komersial di bawah tetap target masa depan. Seluruh fitur yang diimplementasikan tetap tunduk pada keamanan/privasi dan tanpa OCR.
+
+
+Pemilik meminta mulai ulang dari fase 00 dengan clean code dan satu fitur kecil per fase. Roadmap aktif ada di [phases/00-overview.md](../phases/00-overview.md): 65 fase, masing-masing menghasilkan kemampuan yang bisa dipakai dan diuji. Kebutuhan fitur terkonfirmasi di bawah tetap berlaku, tetapi bukan scope satu sesi atau satu migration besar.
+
+Prioritas awal: aplikasi bisa dijalankan → tampilan/bahasa/PWA → auth → workspace pasangan → tabungan manual → dashboard/snapshot/rekonsiliasi. Gambar hanya bukti pendukung; semua isian keuangan manual. OCR/AI dikeluarkan dari scope aktif untuk menghindari biaya pemrosesan. Dependency, schema dan UI dibuat saat dipakai; tidak ada placeholder fitur atau generalisasi white-label.
+
+Target bisnis tetap SaaS Free/Pro. Fase 27 menyiapkan hak/kuota; fase 54 mengelola paket manual. Harga final, provider pembayaran dan checkout otomatis tetap menunggu keputusan pemilik; lihat [future/payments.md](../future/payments.md). PWA installable tidak bergantung pada pembayaran. Scope beta pribadi boleh lebih kecil; sebelum publikasi tetap memenuhi gate privasi/keamanan/operasional untuk fitur yang dirilis.
+
 ## 1. Ringkasan
-Nabung Bareng adalah PWA untuk pasangan yang ingin menabung bersama **tanpa harus menggabungkan rekening**. Masing-masing tetap menabung di rekening sendiri; aplikasi menjadi satu tempat untuk mencatat setoran (dengan foto bukti yang dibaca otomatis), memverifikasi saldo tiap bulan, melihat progres tujuan bersama (rumah, mobil, dana darurat, nikah), dan membantu keputusan besar seperti KPR lewat simulasi skenario.
+Nabung Bareng adalah PWA untuk pasangan yang ingin menabung bersama **tanpa harus menggabungkan rekening**. Masing-masing tetap menabung di rekening sendiri; aplikasi menjadi satu tempat untuk mencatat setoran (diisi manual dengan foto bukti opsional), memverifikasi saldo tiap bulan, melihat progres tujuan bersama (rumah, mobil, dana darurat, nikah), dan membantu keputusan besar seperti KPR lewat simulasi skenario.
 
 ## 2. Masalah
 1. **Tidak tahu harus mulai dari mana.** Pasangan muda bingung berapa yang harus ditabung dan untuk apa dulu.
@@ -30,7 +41,7 @@ Nabung Bareng adalah PWA untuk pasangan yang ingin menabung bersama **tanpa haru
 ## 4. Tujuan & non-tujuan
 **Tujuan**
 - G1. Pasangan bisa melihat total tabungan gabungan dan progres tiap tujuan dalam < 5 detik setelah membuka aplikasi.
-- G2. Mencatat satu setoran ≤ 20 detik berkat foto + autofill.
+- G2. Mencatat satu setoran manual dengan form singkat; foto bukti opsional tidak menambah pengisian otomatis.
 - G3. Catatan dan saldo bank bisa direkonsiliasi setiap bulan.
 - G4. Pasangan bisa membandingkan skenario KPR dan mendapat rekomendasi yang bisa dijelaskan.
 - G5. Kebiasaan menabung terjaga lewat pengingat dan gamifikasi yang menyenangkan.
@@ -43,7 +54,6 @@ Nabung Bareng adalah PWA untuk pasangan yang ingin menabung bersama **tanpa haru
 ## 5. Metrik keberhasilan
 - Aktivasi: ≥ 60% workspace baru punya 2 anggota aktif dalam 7 hari.
 - Retensi: ≥ 40% workspace masih mengunggah snapshot saldo di bulan ke-3.
-- Akurasi OCR: ≥ 90% nominal benar tanpa diedit (diukur dari perbandingan hasil OCR vs nilai yang disimpan).
 - Waktu catat setoran (median) ≤ 20 detik.
 - 0 insiden kebocoran data lintas workspace.
 
@@ -75,7 +85,7 @@ Format: `ID — kebutuhan` → *kriteria terima (acceptance criteria)*. Fase pen
 - **WS-02** Owner membuat undangan (role partner/viewer), berlaku 7 hari, sekali pakai, bisa dicabut.
 - **WS-03** Owner mengubah role & mengeluarkan anggota; minimal selalu ada 1 owner.
 - **WS-04** Anggota bisa keluar dari workspace (owner terakhir harus memindahkan kepemilikan dulu).
-- **WS-05** Batas anggota per paket (default: 2 owner/partner + 3 viewer).
+- **WS-05** Batas anggota per paket (default Free: 2 owner/partner + 1 viewer; Pro: 3 viewer, mengikuti §9).
 - **WS-06** Owner bisa menghapus workspace (konfirmasi dengan mengetik nama workspace).
 
 ### 7.3 Rekening (ACC)
@@ -95,13 +105,14 @@ Format: `ID — kebutuhan` → *kriteria terima (acceptance criteria)*. Fase pen
 - **TXN-03** Riwayat dengan filter anggota, grup, rekening, tipe, rentang tanggal; infinite scroll; lihat foto bukti.
 - **TXN-04** Semua perubahan tercatat di log aktivitas.
 
-### 7.6 Upload & OCR (OCR)
-- **OCR-01** Ambil foto dari kamera atau galeri; dikompres di client (≤1600 px, JPEG, EXIF/lokasi terhapus).
-- **OCR-02** Upload langsung ke bucket privat; lalu `/api/ocr` membaca gambar dan mengembalikan nominal, tanggal, bank, 4 digit rekening, confidence.
-- **OCR-03** Form ter-autofill; field dengan confidence < 0,8 ditandai "cek lagi"; user wajib menekan Simpan.
-- **OCR-04** Jika OCR gagal/timeout (> 15 detik) form tetap bisa diisi manual.
-- **OCR-05** Jenis gambar: bukti transfer, screenshot saldo, struk belanja.
-- **OCR-06** Kuota OCR per paket + rate limit per user.
+### 7.6 Upload gambar sebagai bukti (UPLOAD)
+- **UPLOAD-01** Pilih gambar dari kamera/galeri, kompres di browser (≤1600 px, JPEG, EXIF/lokasi dihapus).
+- **UPLOAD-02** Upload langsung ke bucket privat setelah otorisasi server; batas ukuran, MIME, path dan kuota storage ditegakkan.
+- **UPLOAD-03** Preview, ganti/hapus lampiran milik sendiri; anggota workspace membaca melalui signed URL maksimal 60 detik.
+- **UPLOAD-04** Bukti transfer, screenshot saldo dan foto struk hanya lampiran. Nominal, tanggal, rekening dan deskripsi selalu diisi pengguna secara manual.
+- **UPLOAD-05** Saat upload gagal/batas tercapai, beri pesan jelas tanpa menyimpan referensi file yang tidak ada; form tetap mempertahankan input manual. Bersihkan file yatim melalui Storage API.
+
+OCR/AI dan pengisian otomatis bukan fitur aktif atau backlog yang boleh diaktifkan agent. Tidak ada provider/key/SDK AI, endpoint ekstraksi, confidence, hasil OCR atau kuota pemrosesan.
 
 ### 7.7 Snapshot saldo & rekonsiliasi (SNAP)
 - **SNAP-01** Setiap bulan anggota mengunggah snapshot saldo per rekening (satu per rekening per bulan; bisa diganti).
@@ -142,7 +153,7 @@ Format: `ID — kebutuhan` → *kriteria terima (acceptance criteria)*. Fase pen
 - **PLAN-05** Ringkasan: total estimasi vs aktual, sisa kebutuhan, setoran/bulan (rumus CALC), timeline jatuh tempo. Rencana otomatis terhubung ke satu grup tabungan.
 
 ### 7.12 Budget bersama & split bill (EXP)
-- **EXP-01** Catat pengeluaran bersama: pembayar, nominal, kategori, tanggal, deskripsi, foto struk (OCR).
+- **EXP-01** Catat pengeluaran bersama: pembayar, nominal, kategori, tanggal, deskripsi, foto struk sebagai lampiran opsional.
 - **EXP-02** Pembagian: rata, persentase, atau nominal pasti; jumlah bagian wajib = total; sisa pembulatan ke pembayar.
 - **EXP-03** Saldo bersih "siapa berutang ke siapa" + tombol "Lunasi" (settlement).
 - **EXP-04** Budget per kategori per bulan, peringatan di 80% dan 100%.
@@ -169,7 +180,7 @@ Format: `ID — kebutuhan` → *kriteria terima (acceptance criteria)*. Fase pen
 - **RPT-04** Rekening hanya tampil 4 digit terakhir. Viewer boleh export.
 
 ### 7.15 Platform admin & paket (ADM, BILL)
-- **ADM-01** Dashboard admin: jumlah user/workspace, DAU/MAU, workspace per paket, pemakaian OCR, error rate — hanya agregat.
+- **ADM-01** Dashboard admin: jumlah user/workspace, DAU/MAU, workspace per paket, pemakaian storage/upload, error rate — hanya agregat.
 - **ADM-02** Blokir/buka akun, ubah paket manual, kirim email reset.
 - **ADM-03** Mode support: owner memberi akses read-only 24 jam; setiap akses admin tercatat dan terlihat user.
 - **BILL-01** Tabel paket, langganan, dan kuota; helper `can()` dan `checkLimit()` dicek di server. Integrasi payment gateway **belum** termasuk (lihat backlog).
@@ -178,51 +189,53 @@ Format: `ID — kebutuhan` → *kriteria terima (acceptance criteria)*. Fase pen
 - **I18N-01** Locale en (fallback) & id; deteksi dari browser; disimpan di profil; switcher di pengaturan dan halaman publik.
 - **I18N-02** Semua angka, uang, tanggal lewat `Intl`; input nominal mengikuti format locale.
 - **I18N-03** Default regional (ambang DTI, inflasi, bunga, template) dari `config/regional/{country}.ts`.
-- **I18N-04** OCR menerima petunjuk locale + mata uang.
+- **I18N-04** Form manual dan pesan upload mengikuti locale; gambar tidak diproses untuk mengekstrak data.
 
 ## 8. Kebutuhan non-fungsional
 | Area | Kebutuhan |
 |---|---|
-| Keamanan | Semua isi `specs/security.md` wajib. 0 temuan kritis di audit fase 14. |
+| Keamanan | Semua isi `specs/security.md` wajib. 0 temuan kritis/high terbuka pada audit sebelum rilis (fase 63). |
 | Privasi | Data minimal (tanpa nomor rekening lengkap), EXIF dihapus, export & hapus data, kebijakan privasi en/id. |
 | Performa | LCP < 2,5 dtk di 4G; JS awal halaman dashboard < 200 KB gzip; komponen perayaan di-lazy-load. |
 | PWA | Installable, offline fallback, Lighthouse PWA lulus, ikon maskable. |
 | Aksesibilitas | WCAG 2.2 AA: kontras, fokus terlihat, label ARIA, target sentuh ≥ 44 px, reduced motion. |
 | Responsif | 360 px sampai 1440 px+; bottom nav di mobile, sidebar di desktop. |
-| Reliabilitas | Supabase PITR/backup aktif; error di-log tanpa data pribadi. |
+| Reliabilitas | Backup/restore teruji dengan fasilitas yang sesuai anggaran; error di-log tanpa data pribadi. |
 | Kualitas kode | TypeScript strict, lint bersih, unit test untuk `lib/finance` & `lib/money` 100% branch, tes RLS lintas workspace di CI. |
 
-## 9. Paket (draft — angka final ditentukan nanti)
+## 9. Paket (ditunda untuk komersial; tidak berlaku pada jalur personal)
 | | Free | Pro |
 |---|---|---|
 | Grup aktif | 3 | tak terbatas |
-| OCR / bulan / workspace | 20 | 300 |
 | Skenario KPR tersimpan | 2 | tak terbatas |
 | Export PDF/Excel | — | ✓ |
 | Rencana pernikahan | 1 | tak terbatas |
 | Viewer | 1 | 3 |
 
 ## 10. Backlog (BELUM DIKONFIRMASI — JANGAN DIKERJAKAN)
-1. Workspace tipe keluarga / teman serumah (bukan cuma pasangan).
-2. Multi-currency per rekening + kurs harian otomatis.
-3. Preset mortgage per negara (US: PMI, pajak properti, HOA; UK/AU: LTV, stamp duty).
-4. KPR syariah (murabahah, margin tetap).
-5. Integrasi payment gateway: Stripe (global) + Midtrans/Xendit (Indonesia), harga per wilayah.
-6. Kepatuhan privasi lanjutan GDPR/UU PDP (consent log, DPA, data region EU).
-7. Landing page multi-bahasa + SEO hreflang.
-8. Dukungan RTL (Arab).
-9. Kalkulator dana darurat; pembagian kontribusi proporsional penghasilan.
+1. White-label/dedicated tenant dan branding per domain; belum perlu resolver atau konfigurasi tenant.
+2. Workspace tipe keluarga / teman serumah (bukan cuma pasangan).
+3. Multi-currency per rekening + kurs harian otomatis.
+4. Preset mortgage per negara (US: PMI, pajak properti, HOA; UK/AU: LTV, stamp duty).
+5. KPR syariah (murabahah, margin tetap).
+6. Integrasi payment gateway: Stripe (global) + Midtrans/Xendit (Indonesia), harga per wilayah.
+7. Kepatuhan privasi lanjutan GDPR/UU PDP (consent log, DPA, data region EU).
+8. Landing page multi-bahasa + SEO hreflang.
+9. Dukungan RTL (Arab).
+10. Kalkulator dana darurat; pembagian kontribusi proporsional penghasilan.
 
 ## 11. Risiko
 | Risiko | Mitigasi |
 |---|---|
 | Kebocoran data lintas pasangan | RLS + tes lintas workspace di CI + security review per fase |
-| Biaya OCR membengkak | Kuota per paket, rate limit, kompres gambar, cache hasil per file |
-| OCR salah baca | Konfirmasi wajib, highlight confidence rendah, metrik akurasi |
-| User berhenti mencatat | Push reminder, streak, rekap bulanan, autofill |
-| Vercel Hobby melarang penggunaan komersial | Produksi pakai Vercel Pro |
+| User berhenti mencatat | Form manual ringkas, push reminder, streak dan rekap bulanan |
+| Batas storage/hosting dapat menimbulkan biaya | Kuota keras dan kompresi; tanpa auto-upgrade/layanan berbayar; hosting harus sesuai izin penggunaan komersial |
 | Gamifikasi terasa menghakimi | ADR-013: hadiah konsistensi, nada hangat, bisa dimatikan |
 | Konflik antar pasangan karena angka kontribusi | Bingkai "kalian", tanpa peringkat antar anggota |
 
 ## 12. Glosarium teknis singkat
 RLS = Row Level Security · RPC = fungsi Postgres yang dipanggil dari aplikasi · DTI = Debt-to-Income · SAW = Simple Additive Weighting · PMT = setoran berkala · PWA = Progressive Web App · minor unit = satuan terkecil mata uang.
+
+## 13. Anggaran operasi
+
+Anggaran layanan tambahan adalah 0 secara default. Paket Free/Pro adalah paket produk untuk pengguna, bukan kewajiban membeli paket vendor. Tidak ada API AI atau subscription vendor yang diaktifkan agent. Storage, trafik, email dan hosting tetap menggunakan sumber daya; sebelum memilih/deploy layanan, periksa batas gratis dan izin komersial yang berlaku. Jika batas/kontrol wajib belum dapat dipenuhi tanpa biaya, catat blocked dan sampaikan, jangan upgrade otomatis atau melemahkan keamanan. Lihat [anggaran operasi](../specs/operating-budget.md).

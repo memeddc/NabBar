@@ -1,0 +1,4 @@
+# Native prebuilt packages are available; optional fallback install scripts are unused.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false

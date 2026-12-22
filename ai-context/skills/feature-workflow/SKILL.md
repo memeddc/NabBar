@@ -1,56 +1,18 @@
 ---
 name: feature-workflow
-description: Alur wajib mengerjakan satu fitur Nabung Bareng dari database sampai UI, test, dan update memory. Pakai setiap kali membangun atau mengubah fitur.
+description: Selesaikan satu fase kecil Nabung Bareng secara utuh, dengan kode minimal dan bukti yang relevan.
 ---
 
-# Feature Workflow
+# Workflow satu fase
 
-Kerjakan berurutan. Jangan lompat ke UI sebelum lapisan bawahnya aman — rumah dibangun dari fondasi, bukan dari atap.
+1. Baca MEMORY, progress, overview, file fase, dan bagian PRD/spec yang dirujuk. Periksa repo aktual serta dependency fase; jangan memakai status v1.
+2. Tulis rencana singkat: hasil, lapisan/file yang berubah, cara membuktikan. Jangan mengubah rencana menjadi daftar fitur tambahan.
+3. Kerjakan lapisan yang dibutuhkan: migration/RLS/constraint → validasi/logika → server → UI. Fase tanpa database tidak perlu migration; fase tanpa UI tidak perlu komponen.
+4. Tambahkan hanya dependency/enum/helper/env yang langsung dipakai. Tidak ada placeholder, hook kosong, provider registry atau service abstraction untuk nanti.
+5. Uji alur utama dan kegagalan berisiko. Jika ada migration: reset hanya lokal terisolasi, tes RLS, lint, generate types. Jika integrasi terhalang credential/alat, catat blocked tanpa mengarang sukses.
+6. Jalankan pemeriksaan repo yang sudah tersedia menurut overview. Review security sesuai diff; N/A untuk fitur yang belum hadir. Bersihkan import, file dan dependency yang ditinggalkan perubahan ini.
+7. Update progress dengan perintah/hasil/keterbatasan. Perbarui spec/ADR/MEMORY hanya bila kontrak/keputusan/gotcha berubah. Laporkan hasil dan cara coba, lalu berhenti.
 
-## 0. Pahami
-1. Baca kebutuhan di `ai-context/prd/PRD.md` (ID yang dirujuk fase, mis. TXN-01).
-2. Baca tabel terkait di `specs/database.md` dan baris terkait di `specs/rbac.md`.
-3. Tulis rencana singkat (≤ 10 baris) di awal respons: file yang akan dibuat/diubah, migration, test. Jika ada yang ambigu di PRD → tanya, jangan menebak.
+Satu branch/PR per fase bila tersedia; otorisasi pengguna tetap menentukan commit/merge/deploy. Scope tambahan dicatat untuk fase lain, tidak diimplementasikan otomatis. Keamanan fitur saat ini tidak boleh ditunda sebagai penyederhanaan.
 
-## 1. Database (skill `supabase-db`)
-- Migration baru: tabel/kolom, constraint, index, trigger, RLS, grant.
-- Tes RLS untuk tabel itu (minimal 4 kasus di `specs/rbac.md` §5).
-- Jalankan `supabase db reset` lokal + tes RLS → hijau.
-- Generate type: `supabase gen types typescript --local > lib/supabase/database.types.ts`.
-
-## 2. Validasi
-- Skema Zod di `lib/validation/<domain>.ts`, `.strict()`, dipakai client & server.
-- Nominal lewat `lib/money` (skill `money-and-i18n`).
-
-## 3. Logika murni
-- Rumus/perhitungan → `lib/finance` atau `lib/<domain>` sebagai pure function + unit test Vitest.
-
-## 4. Server (skill `secure-server-code`)
-- Server action di `server/actions/<domain>.ts` atau route handler di `app/api/...`.
-- Urutan: Zod → guard → rate limit/kuota (bila perlu) → kerja → `Result`.
-- `revalidatePath`/`revalidateTag` yang tepat.
-
-## 5. UI (skill `ui-components`)
-- Komponen di `components/<domain>/`. Ikuti `specs/design-system.md`.
-- Semua teks via `next-intl` (en + id lengkap).
-- State: loading (skeleton), empty (maskot), error (pesan + aksi), sukses (toast).
-- Cek di lebar 360, 768, 1280 px, light & dark.
-- Tombol disembunyikan sesuai `usePermissions()` (hanya kenyamanan).
-
-## 6. Verifikasi
-```
-pnpm typecheck && pnpm lint && pnpm test && pnpm test:rls && pnpm i18n:check
-```
-Tambah 1 e2e Playwright untuk alur utama fitur bila fase memintanya.
-
-## 7. Tutup
-- Jalankan checklist skill `security-review` untuk perubahan ini.
-- Update `ai-context/memory/progress.md` (log sesi), `decisions.md` bila ada keputusan baru, Gotchas di `MEMORY.md` bila menemukan jebakan.
-- Update `specs/database.md` bila skema berubah.
-- Laporan akhir: apa yang selesai, cara mengetes manual (langkah klik), sisa pekerjaan.
-
-## Larangan
-- Mengubah migration lama yang sudah di-merge (buat migration baru).
-- Menonaktifkan/melonggarkan RLS untuk "sementara".
-- Menambah dependensi tanpa alasan di laporan.
-- Mengerjakan fitur di luar scope fase.
+Untuk scope saat ini, ikuti personal-testing.md. Lewati fase deferred dan jangan membuat dependency billing/admin agar fitur personal dapat diuji. Tidak ada entitlement bypass atau fake Pro; fitur pribadi memakai guard keanggotaan biasa.
