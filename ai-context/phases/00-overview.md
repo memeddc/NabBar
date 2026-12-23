@@ -8,7 +8,7 @@ Fase personal dimulai dari todo; persiapan komersial berstatus deferred; keberha
 - Satu fase menyelesaikan satu kemampuan, beserta migration, izin, server, UI, dan tes yang memang dibutuhkannya. Fase teknis awal adalah pengecualian yang dinyatakan jelas.
 - Ikuti nomor pada jalur aktif personal; lewati fase berstatus ditunda. Kolom prasyarat menentukan dependency nyata; jangan mengerjakan dependency yang belum selesai diam-diam dalam fase lain.
 - Baca README, MEMORY, file fase, lalu hanya bagian PRD/spec/skill yang dirujuk. Spesifikasi adalah kontrak akhir, bukan daftar yang harus dibangun sekaligus.
-- Satu branch/PR per fase bila Git/remote tersedia. Jangan commit, merge, deploy, atau mengubah akses di luar otorisasi pengguna yang berlaku.
+- Ikuti instruksi pemilik terbaru: langsung di main, commit/push setelah verifikasi dan update progress. Jangan force-push, deploy atau mengubah akses di luar otorisasi yang berlaku.
 - Jangan menghapus data hosted atau migration yang sudah diterapkan karena roadmap dimulai ulang. Cek kondisi target terlebih dahulu; hanya reset database lokal yang jelas terisolasi.
 
 ## Prompt yang cukup dipakai

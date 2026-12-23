@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { getMessages, getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -10,7 +9,6 @@ export default async function AuthLayout({
 }: {
   children: ReactNode;
 }) {
-  await headers();
   const app = await getTranslations("app");
   const t = await getTranslations("auth");
   const messages = await getMessages();

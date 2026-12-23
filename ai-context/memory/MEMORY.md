@@ -2,14 +2,14 @@
 
 ## Status sekarang
 
-- Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, in-progress** (MCP berfungsi; implementasi registrasi diverifikasi lokal, tes integrasi CI/hosted belum selesai). Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Diperbarui: 2026-12-23. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, review** (kode dan tes DB/email CI lulus; migration/config hosted belum diterapkan). Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
 - Implementasi fase 02 selesai di branch phase-02-i18n-v2: /en dan /id, deteksi/pilihan bahasa, 18 kunci, checker ICU + lima tes di CI, 404 terjemahan. Pemeriksaan repo/audit, 13 smoke HTTP, dua bahasa/tiga lebar/dua tema serta persistensi lulus lokal.
 - Implementasi fase 03 selesai di branch phase-03-pwa-v2: manifest/ikon/metadata, Serwist dengan cache publik saja, offline en/id dan recovery lulus browser produksi. Dev terisolasi tanpa worker/cache. Android/iOS fisik belum diuji.
-- Implementasi fase 04 selesai di branch phase-04-supabase-v2: CLI/config lokal, guard perintah, server-only env, koneksi API hosted read-only dan 12 tes lulus. Docker belum tersedia; reset/RLS/lint DB/types nyata serta SQL cloud belum terverifikasi. Fase 05 belum mulai.
+- Implementasi fase 04 selesai di branch phase-04-supabase-v2: CLI/config lokal, guard perintah, server-only env, koneksi API hosted read-only dan 12 tes lulus. Docker belum tersedia; reset/RLS/lint DB/types nyata serta SQL cloud belum terverifikasi. Status fase 05 ada pada catatan terbaru di bawah.
 - Hasil build/tes serta status fase 00–01 v1 hanya ada di [history-v1](history-v1.md); bukan bukti kondisi aplikasi baru.
 
 ## Produk dan batas scope
@@ -91,7 +91,7 @@ Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pe
 
 ## Prioritas terbaru — personal sebelum komersial
 
-Roadmap v2.2: 5 fase personal done (00–04), 51 todo, 1 in-progress (05); 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+Roadmap v2.2: 5 fase personal done (00–04), 51 todo, 1 review (05); 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
 
 ## Gotcha fondasi yang diverifikasi pada fase 00
 
@@ -145,12 +145,6 @@ worker, credential, helper pengujian sementara atau data pribadi.
 - Docker tidak tersedia pada Windows pengujian; native runtime CLI tidak mendukung Windows. Start/reset DB/lint DB/pgTAP/types belum diuji nyata. Tidak ada migration aplikasi/seed/SQL test/database.types.ts di repo v2; script test/types menolak hasil kosong. Runtime DB dan tes schema harus siap sebelum fitur schema fase 05.
 - Koneksi API tidak memberi akses migration. Database hosted lama tetap ada; verifikasi project, hak SQL dan migration history sebelum mengubah schema. Tidak melakukan link/config push/db push/reset cloud pada fase 04. Panduan operasi ada di supabase/README.md dari root repo.
 
-## Status awal fase 05 — MCP dan workflow Git
+## Handoff fase 05 — 2026-12-23
 
-- Main sudah fast-forward ke e5fcc40 dan dipush, menyimpan baseline serta seluruh hasil fase 00–04. Semua enam branch lokal docs/roadmap-v2 dan phase-00 sampai phase-04 yang sudah tergabung dihapus; dua branch remote phase-03/04 juga dihapus.
-- Pemilik meminta akses Supabase lewat MCP dan pemeriksaan hosted sebelum melanjutkan koneksi localhost. MCP supabase terkonfigurasi enabled dengan OAuth, tetapi startup gagal saat refresh token (respons OAuth tidak dapat diparse). Target MCP ternyata berbeda dari project .env. Target sudah disamakan melalui CLI resmi dengan read_only=true tetap aktif; login ulang menghasilkan Successfully logged in. Sesi agen saat ini masih melaporkan error startup lama dan belum menyediakan tool Supabase; perlu memuat ulang koneksi/sesi sebelum inventory. Jangan mengklaim inventory/migration lewat MCP telah dilakukan.
-- Implementasi fase 05 belum dibuat, schema hosted belum dibaca/diubah. Docker/WSL belum tersedia lokal; GitHub Actions pada repo publik memiliki runner standar dan CI baseline berhasil. Opsi CI untuk tes database masih perlu disiapkan bila dipakai, tanpa mengganti permintaan pemilik untuk pemeriksaan hosted melalui MCP.
-
-## Fase 05 — implementasi berjalan
-
-MCP berhasil: project cocok, public/private aplikasi, migration dan akun kosong; issues complete tanpa temuan. Registrasi/konfirmasi POST en/id dan migration profiles tersedia. Pemeriksaan kode lokal lulus; tes database/email nyata di CI serta penerapan/config Auth hosted belum selesai. MCP read-only tidak menyediakan apply_migration. Ikuti supabase/AUTH-SETUP.md; jangan klaim hosted siap atau fase 05 done sebelum bukti tersebut ada.
+CI 51228489186 sukses pada 7c6cc6c: 16 pgTAP, lint/types dan SMTP integration en/id nyata. Tipe hasil generate sudah digunakan client. Browser memeriksa 48 kombinasi layout auth. Pemilik sudah mengizinkan database write MCP, login terakhir sukses dengan scope database:read,database:write saja; konfigurasi target .env tidak lagi read_only. Sesi Desktop tetap belum menampilkan apply_migration. Hosted masih kosong dan belum diubah. Site URL Dashboard masih localhost:3000, redirect allowlist kosong. Langkah tersisa: koneksi MCP pada host agen memuat kemampuan tulis, apply migration resmi, konfigurasi Auth/template localhost sesuai supabase/AUTH-SETUP.md lalu verifikasi hosted. Jangan mengulang permintaan izin database write atau mengklaim fase done. Server uji produksi 3107 sudah dihentikan; server dev pengguna 3000 dipertahankan.

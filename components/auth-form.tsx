@@ -78,7 +78,7 @@ export function AuthForm({ mode }: Props) {
               autoComplete="email"
               required
               maxLength={254}
-              className="min-h-12 w-full rounded-control border border-border bg-background px-3 text-body outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-12 w-full rounded-control border border-muted bg-background px-3 text-body outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </div>
           <div>
@@ -97,7 +97,7 @@ export function AuthForm({ mode }: Props) {
               minLength={10}
               maxLength={128}
               aria-describedby="password-hint"
-              className="min-h-12 w-full rounded-control border border-border bg-background px-3 text-body outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-12 w-full rounded-control border border-muted bg-background px-3 text-body outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
             <p id="password-hint" className="mt-2 text-small text-muted">
               {t("passwordHint")}

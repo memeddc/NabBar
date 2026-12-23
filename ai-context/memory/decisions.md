@@ -161,3 +161,11 @@ Status: bagian OCR dibatalkan ADR-020; bagian kesiapan paket produk tetap berlak
 - Instruksi pemilik terbaru menggantikan workflow branch fase pada ADR-025/AGENTS: pekerjaan berikutnya langsung di main, dengan verifikasi, progress dan commit Conventional Commits yang rapi lalu push. Tidak membuat branch fase baru.
 - Branch selesai dihapus setelah semua commit-nya sudah tergabung ke main dan origin/main terverifikasi. Fast-forward dipakai untuk membawa hasil fase 00–04 tanpa menulis ulang history; penghapusan lokal memakai -d, bukan -D.
 - Security review, perlindungan credential/data, tanpa force-push dan tanpa deployment otomatis tetap berlaku. Gate workflow produksi ditinjau pada fase rilis; instruksi ini tidak memberi izin menonaktifkan kontrol auth/RLS atau reset hosted.
+
+## ADR-028 — Registrasi dan konfirmasi email server-first (2026-12-23)
+
+- Fase 05 memakai Supabase SSR hanya pada handler mutasi, cookie HttpOnly/SameSite=Lax dan Secure pada HTTPS. Browser tidak membuat client auth persisten. Signup dibatasi password 10–128, metadata locale en/id dan callback origin/path tetap.
+- Template email mengirim token pada fragmen URL; halaman GET tidak memverifikasi. Pengguna menekan tombol, lalu handler POST menukar token dengan tipe email yang tetap. Tidak menerima redirect/type dari client. Token memakai format provider resmi dan tidak dicetak di log/payload JSON.
+- Profiles minimal bersifat read-only bagi user: hanya profil sendiri bila email terverifikasi dan tidak blocked. Trigger signup/backfill idempoten serta fungsi private dengan search_path kosong; fitur profil lain belum ditambahkan.
+- CSP nonce Auth memerlukan render per request. Root layout membaca nonce untuk script tema, sehingga route locale kini SSR; precache tetap hanya halaman offline publik dan aset build. Seluruh route Auth dikecualikan dari fallback offline.
+- Tes layanan nyata memakai Supabase/Mailpit lokal di runner standar repo publik, tanpa credential hosted, deployment atau resource berbayar. Tipe DB hasil generate digunakan dan dibandingkan pada CI. Penerapan hosted tetap terpisah dari keberhasilan tes lokal dan menunggu tool MCP migration aktif.

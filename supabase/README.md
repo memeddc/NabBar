@@ -1,7 +1,7 @@
 # Supabase lokal dan cloud
 
-Fase 04 menyiapkan tooling dan memeriksa koneksi. Belum ada tabel, migration,
-seed, SQL test, tipe database atau client auth aplikasi di repo v2; semuanya hadir bersama
+Fase 04 menyiapkan tooling dan memeriksa koneksi. Fase 05 kini menyediakan
+migration profiles, SQL test, tipe database dan client Auth sesuai
 fitur yang pertama memakainya. CLI dipin ke 3.7.0 melalui pnpm.
 
 ## Konfigurasi aplikasi
@@ -39,8 +39,8 @@ Config lokal memakai format JSON yang didukung CLI: `supabase/config.json`.
 Project ID tetap `nabung-bareng-local`, DB port 54322, API port 54321, Postgres 17,
 seed disabled, dan schema API hanya `public`. Tabel baru tidak otomatis mendapat
 grant Data API; RLS dan grant eksplisit dibuat bersama migration fitur terkait.
-Auth/API/DB tersedia untuk koneksi; Studio, SMTP, Storage, Realtime, Analytics dan
-Edge Runtime belum diaktifkan karena belum memiliki pemakai pada fase ini.
+Auth/API/DB tersedia untuk koneksi. Fase 05 mengaktifkan SMTP lokal untuk tes
+email; Studio, Storage, Realtime, Analytics dan Edge Runtime tetap dimatikan.
 
 | Perintah               | Kegunaan                                                    |
 | ---------------------- | ----------------------------------------------------------- |
@@ -96,3 +96,9 @@ Referensi: [Supabase CLI](https://supabase.com/docs/guides/local-development/cli
 [API keys](https://supabase.com/docs/guides/getting-started/api-keys),
 [runtime lokal](https://supabase.com/docs/guides/local-development/docker-and-native-runtimes),
 [PGRST205](https://docs.postgrest.org/en/stable/references/errors.html#group-2-schema-cache).
+
+## Hasil fase 05
+
+Migration profiles, 16 pgTAP, lint/types dan alur SMTP en/id nyata sudah lulus di
+GitHub Actions pada stack Supabase lokal terisolasi. Hosted belum diterapkan.
+Lihat [AUTH-SETUP.md](AUTH-SETUP.md) dan progress sebelum mencoba signup hosted.

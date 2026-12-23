@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (in-progress: registrasi dan verifikasi email).** 5 fase personal done, 51 todo, 1 in-progress; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (review: kode terverifikasi, penerapan hosted menunggu tool migration).** 5 fase personal done, 51 todo, 1 review; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | in-progress | main | Inventory MCP berhasil: schema aplikasi/migration/akun kosong dan issues bersih. Implementasi tersedia; tes DB/email CI dan konfigurasi hosted masih menunggu |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | review | main | CI 51228489186 lulus: migration dari nol, 16 pgTAP, lint/types dan email nyata en/id. OAuth database write diizinkan dan login berhasil; tool apply_migration belum tersedia pada sesi Desktop, hosted belum diterapkan |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -75,7 +75,21 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 
 ## Log sesi
 
-### 2026-12-22 — Fase 05: implementasi dan verifikasi berjalan
+### 2026-12-23 — Fase 05: verifikasi selesai, hosted menunggu koneksi tulis aktif
+
+- Commit implementasi: 93067ff; perbaikan interoperabilitas token dan tipe query: 7c6cc6c. CI run 51228489186 selesai success pada kedua job checks dan auth-integration: https://github.com/memeddc/NabBar/actions/runs/51228489186.
+- Supabase lokal nyata pada runner Linux: start, reset tanpa seed, 16 pgTAP, lint DB, generate types dan diff tipe hasil generate lulus. database.types.ts berasal dari output CLI pada DB hasil migration dan digunakan createServerClient<Database>; bukan tipe placeholder.
+- SMTP Mailpit nyata en/id lulus: signup API → email sesuai locale → GET scanner tidak memverifikasi → POST konfirmasi → cookie HttpOnly/SameSite=Lax → akses profil sendiri. Replay token, user belum konfirmasi, mass assignment dan Origin asing ditolak. Tes ini HTTP/SMTP integration; tidak mengklaim seluruh alur formulir diuji browser otomatis.
+- Token mengikuti format resmi Supabase, termasuk prefix PKCE. CI juga memeriksa nonce CSP sama dengan atribut script HTML, no-store/no-referrer, tidak ada token/password dalam payload JSON dan user tidak dapat mengubah is_blocked. Suite lokal: 3 auth + 5 i18n + 4 PWA + 12 guard/config; 44 kunci pesan cocok. Audit produksi bersih; typecheck/lint/format/build lulus.
+- Browser produksi: empat route auth × en/id × light/dark × 360/768/1280 = 48 pemeriksaan layout tanpa overflow. Input/submit 48 px, link status minimal 44 px; keyboard memindahkan fokus dengan ring terlihat. Empat screenshot signup diperiksa. Batas input diperjelas; pengukuran DOM pada dev terakhir menghasilkan kontras batas minimal 7.12:1 dan teks/petunjuk minimal 7.63:1. Tidak mengklaim tes perangkat fisik atau emulasi preferensi OS.
+- MCP hosted berhasil diinventaris: project sesuai .env, schema aplikasi/migration/akun kosong, issues security/performance/health complete tanpa temuan, tidak ada error/fatal/panic pada log 24 jam yang diperiksa. Inventory ini dilakukan sebelum perubahan schema; tidak membuktikan migration hosted sudah diterapkan.
+- Pemilik secara eksplisit mengizinkan akses tulis MCP untuk fase 05. Konfigurasi global menunjuk project .env, tanpa read_only, dengan feature groups database/development/debugging/docs. Login terakhir berhasil dengan OAuth hanya database:read,database:write. Toolset sesi Desktop masih belum menyediakan apply_migration; jangan memakai execute_sql sebagai jalur DDL pengganti.
+- Dashboard Auth hanya dibaca karena MCP tidak mengekspos konfigurasi Auth: Site URL masih http://localhost:3000 dan Redirect URLs kosong. Belum menyimpan perubahan Auth/template, menjalankan signup hosted, migration, seed, reset atau deployment cloud. Pengaturan wajib ada di supabase/AUTH-SETUP.md.
+- Status review, bukan done: muat ulang koneksi MCP pada host agen (atau lanjutkan dari agen VS Code yang memakai MCP aktif), verifikasi target/history, apply migration fase 05 melalui tool resmi, pasang/cek Auth localhost + template dan periksa kembali RLS/advisors. Izin database write sudah diberikan; jangan meminta ulang izin yang sama.
+- Review keamanan: PASS pada kontrol kode/DB lokal (RLS, verified/blocked, Origin, validasi strict, cookie, CSP, token replay, PWA network-only, secret scan dan dependency); penerapan/config hosted PENDING. Workspace, Storage, keuangan, admin dan billing N/A karena tidak dibangun pada fase ini. Tidak menambah layanan berbayar.
+
+
+### 2026-12-23 — Fase 05: implementasi dan verifikasi berjalan
 
 - MCP sudah berfungsi pada target .env. Tabel public/private aplikasi, fungsi aplikasi, migration dan akun Auth kosong; issues security/performance/health complete tanpa temuan. Log error/fatal/panic 24 jam kosong. Publishable key aktif tersedia. Tidak mengubah data hosted.
 - Tersedia form en/id, API signup dan konfirmasi POST, token dalam fragmen URL, cookie HttpOnly, Origin/Zod/body limit, CSP nonce auth/no-store/no-referrer, serta migration profiles dengan RLS dan backfill idempoten. Hanya SELECT profil sendiri untuk user terverifikasi dan tidak blocked.

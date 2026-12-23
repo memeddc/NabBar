@@ -6,6 +6,8 @@ Fase 01 menambahkan token Vow, font lokal Plus Jakarta Sans, serta pilihan tema.
 Fase 02 menyediakan Bahasa Indonesia dan Inggris melalui `/id` dan `/en`.
 Fase 03 menambahkan manifest PWA, ikon proyek dan fallback offline kedua bahasa.
 Fase 04 menyediakan konfigurasi dan tooling koneksi Supabase.
+Kode fase 05 menambahkan registrasi dan konfirmasi email en/id; penerapan hosted
+masih menunggu kemampuan migration pada koneksi MCP yang aktif.
 
 ## Menjalankan lokal
 
@@ -43,6 +45,7 @@ Gunakan project testing yang sudah dimiliki; tidak ada layanan berbayar tambahan
 pnpm i18n:check
 pnpm pwa:check
 pnpm supabase:verify
+pnpm auth:check
 pnpm db:config:check
 pnpm typecheck
 pnpm lint
@@ -77,8 +80,11 @@ batas pengujian dicatat di `ai-context/memory/progress.md`.
 ## Scope berikutnya
 
 Roadmap dan aturan pengerjaan berada di [ai-context/README.md](ai-context/README.md).
-Fase 00–04 selesai. Berikutnya fase 05 untuk daftar akun dan verifikasi email.
-Runtime DB lokal memerlukan Docker sebelum pengujian schema/auth. Autentikasi dan
+Fase 00–04 selesai. Fase 05 berstatus review: kode dan tes integrasi DB/email
+lulus di GitHub Actions, penerapan/config hosted belum selesai. Lihat
+[supabase/AUTH-SETUP.md](supabase/AUTH-SETUP.md) sebelum mencoba signup hosted.
+Runtime DB di komputer lokal memerlukan Docker; CI sudah menjalankan stack
+Supabase lokal terisolasi tanpa credential hosted. Autentikasi dan
 fitur keuangan dibangun pada fasenya; OCR/AI tetap di luar scope.
 
 ## Menambah terjemahan
@@ -133,7 +139,7 @@ mengubah data. Checker menerima Auth health dan respons probe Data API yang
 spesifik; ini bukan bukti hak SQL migration atau RLS fitur aplikasi. Env kosong
 menghasilkan petunjuk konfigurasi dan exit gagal, tanpa fallback credential.
 
-Docker belum tersedia pada komputer pengujian, sehingga reset/RLS/lint DB/generate
-types lokal belum diuji. CI saat ini menguji config dan guard tooling secara
-offline; tes database ditambahkan bersama schema fitur pertama. Sebelum perubahan
-cloud, verifikasi akses SQL dan history hosted yang sebenarnya.
+Docker belum tersedia pada komputer Windows ini. Pada fase 05, GitHub Actions
+sudah menjalankan Supabase lokal nyata untuk reset, RLS, lint, tipe database dan
+SMTP integration. Sebelum perubahan cloud, verifikasi target dan history hosted
+melalui MCP yang memiliki tool migration aktif.

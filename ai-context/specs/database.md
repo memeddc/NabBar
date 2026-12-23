@@ -66,6 +66,8 @@ subscription_status: trialing | active | past_due | canceled
 **profiles** — 1:1 dengan `auth.users` (dibuat trigger saat signup)
 `id uuid pk → auth.users`, `full_name text`, `avatar_path text`, `locale text default 'en'`, `country char(2)`, `timezone text default 'UTC'`, `monthly_income_minor bigint null`, `income_currency char(3) null`, `hide_amounts_in_push bool default true`, `gamification_enabled bool default true`, `is_blocked bool default false`, timestamps.
 
+**Implementasi fase 05:** migration lokal teruji hanya membuat id, locale (en/id), is_blocked dan timestamps pada profiles. Trigger signup memvalidasi locale, mengabaikan metadata sensitif dan backfill idempoten. User terverifikasi/tidak blocked hanya membaca profil sendiri; seluruh mutasi user ditolak. Kolom profil lain hadir ketika dipakai fase 08. Penerapan hosted mengikuti status progress.
+
 **workspaces**
 `id`, `name text (1–60)`, `base_currency char(3)`, `tenant text default 'default'`, `created_by uuid`, `deleted_at`, timestamps.
 
