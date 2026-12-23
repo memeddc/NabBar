@@ -3,7 +3,7 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, blocked** (akses MCP Supabase menunggu pemulihan OAuth). Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, blocked** (login MCP berhasil; sesi agen perlu memuat ulang koneksi). Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
@@ -148,5 +148,5 @@ worker, credential, helper pengujian sementara atau data pribadi.
 ## Status awal fase 05 — MCP dan workflow Git
 
 - Main sudah fast-forward ke e5fcc40 dan dipush, menyimpan baseline serta seluruh hasil fase 00–04. Semua enam branch lokal docs/roadmap-v2 dan phase-00 sampai phase-04 yang sudah tergabung dihapus; dua branch remote phase-03/04 juga dihapus.
-- Pemilik meminta akses Supabase lewat MCP dan pemeriksaan hosted sebelum melanjutkan koneksi localhost. MCP supabase terkonfigurasi enabled dengan OAuth, tetapi startup gagal saat refresh token (respons OAuth tidak dapat diparse). Tool Supabase belum tersedia pada sesi ini; jangan mengklaim inventory/migration lewat MCP telah dilakukan.
+- Pemilik meminta akses Supabase lewat MCP dan pemeriksaan hosted sebelum melanjutkan koneksi localhost. MCP supabase terkonfigurasi enabled dengan OAuth, tetapi startup gagal saat refresh token (respons OAuth tidak dapat diparse). Target MCP ternyata berbeda dari project .env. Target sudah disamakan melalui CLI resmi dengan read_only=true tetap aktif; login ulang menghasilkan Successfully logged in. Sesi agen saat ini masih melaporkan error startup lama dan belum menyediakan tool Supabase; perlu memuat ulang koneksi/sesi sebelum inventory. Jangan mengklaim inventory/migration lewat MCP telah dilakukan.
 - Implementasi fase 05 belum dibuat, schema hosted belum dibaca/diubah. Docker/WSL belum tersedia lokal; GitHub Actions pada repo publik memiliki runner standar dan CI baseline berhasil. Opsi CI untuk tes database masih perlu disiapkan bila dipakai, tanpa mengganti permintaan pemilik untuk pemeriksaan hosted melalui MCP.

@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (blocked: OAuth MCP Supabase).** 5 fase personal done, 51 todo, 1 blocked; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (blocked: muat ulang sesi MCP Supabase).** 5 fase personal done, 51 todo, 1 blocked; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | blocked | main | Preflight selesai; pemilik meminta MCP Supabase, tetapi refresh OAuth gagal sebelum inventory hosted. Implementasi auth belum dibuat |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | blocked | main | Target MCP disamakan dengan .env dan login ulang berhasil; sesi agen masih gagal startup MCP. Inventory hosted dan implementasi auth belum dibuat |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -74,6 +74,16 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-22 — Pemulihan target dan login MCP Supabase
+
+- Pemeriksaan aman membuktikan project_ref MCP berbeda dari URL Supabase di .env. Login target lama menampilkan akun tidak memiliki akses ke organisasi tujuan. Tidak mencetak credential atau mengubah .env.
+- Menyamakan target MCP global supabase dengan project yang telah ditentukan .env melalui codex mcp add; hostname resmi, feature flags dan read_only=true dipertahankan. CLI resmi menyelesaikan OAuth dengan Successfully logged in.
+- Setelah login, resources/list sesi agen masih gagal startup dengan pesan refresh OAuth lama; tool Supabase belum tersedia. Perlu memuat ulang koneksi/sesi Codex. Belum membaca schema/history/konfigurasi Auth melalui MCP, belum menjalankan migration atau mengubah data hosted.
+- pnpm supabase:check kembali lulus: Auth health dan probe Data API GET tanpa mengambil baris. Ini pemeriksaan konektivitas API dari komputer lokal, bukan bukti inventory SQL, keamanan RLS atau alur registrasi lengkap.
+- Localhost /id merespons HTTP 200. Browser menampilkan judul Nabung Bareng dan halaman awal Indonesia. Server development yang sudah berjalan di port 3000 dipertahankan; tidak mengklaim alur registrasi atau query tabel aplikasi telah tersedia.
+- Fase 05 tetap blocked; kode auth, migration profiles dan tes email/RLS belum dibuat. Workflow main serta penghapusan branch selesai sudah dipush pada commit 1cb5127.
+
 
 ### 2026-12-22 — Awal fase 05: workflow main dan prasyarat MCP
 
