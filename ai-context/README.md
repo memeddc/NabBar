@@ -51,10 +51,10 @@ Instruksi pemilik menentukan scope. PRD menetapkan kebutuhan; spesifikasi meneta
 
 Keamanan fitur yang sudah tersedia wajib lengkap. Penundaan implementasi fitur masa depan bukan izin menunda keamanan fitur saat ini. Detail keputusan baru dicatat di ADR; pertanyaan hanya untuk ambiguitas yang benar-benar menghalangi pekerjaan.
 
-Fase 00–04 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; berikutnya fase 05, belum dimulai. Koneksi API hosted sudah diuji baca saja; runtime DB lokal masih memerlukan Docker. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–04.
+Fase 00–04 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; berikutnya fase 05, menunggu koneksi MCP Supabase. Koneksi API hosted sudah diuji baca saja; runtime DB lokal masih memerlukan Docker. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–04.
 
 ## Scope terbaru dan biaya
 
 OCR/AI dinonaktifkan sepenuhnya dari scope aktif. Tidak ada SDK/key/provider/endpoint ekstraksi, confidence atau kuota OCR. Gunakan [image-upload](skills/image-upload/SKILL.md) untuk foto bukti dengan isian manual. Agent tidak boleh menambah biaya API, subscription vendor atau auto-upgrade; ikuti [anggaran operasi](specs/operating-budget.md). Paket Free/Pro untuk pengguna tetap rencana bisnis produk, bukan kewajiban berlangganan layanan pihak ketiga.
 
-Instruksi Git terbaru: setelah setiap fase selesai dan diverifikasi, perbarui progress, commit dengan pesan rapi dan push branch fase ke origin. Otorisasi pemilik berlaku untuk fase berikutnya; tidak berarti merge main atau deployment otomatis.
+Instruksi pemilik terbaru: kerjakan langsung di main, tanpa branch fase baru. Setelah verifikasi dan update progress, buat commit Conventional Commits yang jelas lalu push origin/main. Hapus branch pekerjaan yang sudah selesai hanya setelah seluruh commit-nya tersimpan di main dan main terverifikasi sudah dipush. Jangan force-push, menghapus commit yang belum tersimpan, atau deploy otomatis.

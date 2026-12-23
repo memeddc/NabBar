@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (belum dimulai).** 5 fase personal done, 52 todo; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (blocked: OAuth MCP Supabase).** 5 fase personal done, 51 todo, 1 blocked; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | todo | — | — |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | blocked | main | Preflight selesai; pemilik meminta MCP Supabase, tetapi refresh OAuth gagal sebelum inventory hosted. Implementasi auth belum dibuat |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -74,6 +74,15 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-22 — Awal fase 05: workflow main dan prasyarat MCP
+
+- Instruksi pemilik menggantikan workflow branch fase: mulai sekarang langsung di main, commit/push setelah verifikasi; hapus branch selesai setelah commit tersimpan di main/remote. Tidak force-push atau menghapus commit unik.
+- Repo awal bersih. Fetch membuktikan main ancestor dari phase-04-supabase-v2; fast-forward main ke e5fcc40 dan push berhasil. CI baseline pada commit itu selesai success (run 51223128699). Branch lokal docs/roadmap-v2, phase-00-foundation-v2, phase-01-theme-v2, phase-02-i18n-v2, phase-03-pwa-v2 dan phase-04-supabase-v2 dihapus memakai git branch -d setelah tergabung; remote phase-03/04 dihapus setelah origin/main terverifikasi.
+- Pemilik mengarahkan penggunaan MCP Supabase untuk inventory hosted dan koneksi localhost. Pemeriksaan config Codex menunjukkan server supabase enabled, streamable_http, OAuth; tidak mencetak token/credential. Percobaan akses MCP gagal saat startup: OAuth token refresh gagal dan respons server tidak dapat diparse. Tidak ada query schema, migration, pengubahan Auth atau data hosted melalui MCP yang berhasil pada sesi ini.
+- Fase 05 blocked pada prasyarat MCP; belum membuat kode registrasi/migration, belum menguji email/RLS atau mengklaim fase selesai. Koneksi API baca fase 04 tetap bukti terdahulu dan tidak dianggap pengganti MCP yang diminta sekarang.
+- Docker tidak tersedia dan WSL belum terpasang pada komputer ini. Alternatif runner GitHub Actions standar untuk tes Supabase lokal telah diperiksa: repo publik dan workflow baseline berhasil. Belum menambah job DB atau provisioning layanan, serta tidak menggunakan credential hosted di CI.
+- Dokumen workflow Git, MEMORY dan status progress diselaraskan dengan instruksi pemilik. Verifikasi perubahan dokumentasi: ancestry/remote commit, penghapusan branch merged, diff whitespace dan tautan konteks. Langkah berikutnya memulihkan OAuth MCP lalu inventory target, sebelum implementasi fase 05.
 
 ### 2026-12-22 — Fase 04 v2.2 selesai
 

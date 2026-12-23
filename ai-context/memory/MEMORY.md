@@ -3,7 +3,7 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, todo**. Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, blocked** (akses MCP Supabase menunggu pemulihan OAuth). Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
@@ -45,7 +45,7 @@ Jangan menebak versi dari dokumen lama. Saat instalasi, verifikasi kompatibilita
 - Nama DB snake_case, file komponen kebab-case, komponen PascalCase, TS strict. Result membawa code/messageKey tanpa pesan DB mentah.
 - Locale en/id dan format Intl. Tanggal disimpan UTC/date; periode user dihitung dengan timezone yang tervalidasi.
 - Pembacaan env terpusat di lib/supabase/config.ts ketika fase 04 hadir; publishable key untuk client publik, akses privileged hanya server yang benar-benar memerlukannya.
-- Satu fase satu branch/PR bila tersedia; status dan bukti di progress, bukan klaim dari sesi sebelumnya.
+- Kerjakan fase langsung di main sesuai instruksi pemilik terbaru; status dan bukti di progress, bukan klaim dari sesi sebelumnya.
 
 ## Invariant yang berlaku sejak fitur ada
 
@@ -91,7 +91,7 @@ Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pe
 
 ## Prioritas terbaru — personal sebelum komersial
 
-Roadmap v2.2: 5 fase personal done (00–04), 52 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+Roadmap v2.2: 5 fase personal done (00–04), 51 todo, 1 blocked (05); 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
 
 ## Gotcha fondasi yang diverifikasi pada fase 00
 
@@ -129,7 +129,7 @@ Roadmap v2.2: 5 fase personal done (00–04), 52 todo; 8 fase komersial/produksi
 
 ## Kebiasaan Git yang diminta pemilik
 
-Instruksi pemilik 2026-12-22: setelah setiap fase yang diminta selesai, lulus verifikasi dan progress diperbarui, buat commit dengan pesan Conventional Commits yang jelas lalu push branch fase ke origin. Otorisasi ini berlaku untuk fase berikutnya tanpa konfirmasi ulang. Jangan force-push, merge ke main atau deploy otomatis.
+Instruksi pemilik terbaru: kerjakan langsung di main, tanpa branch fase baru. Setelah verifikasi dan update progress, buat commit Conventional Commits yang jelas lalu push origin/main. Hapus branch pekerjaan yang sudah selesai hanya setelah seluruh commit-nya tersimpan di main dan main terverifikasi sudah dipush. Jangan force-push, menghapus commit yang belum tersimpan, atau deploy otomatis.
 
 Remote terverifikasi origin = github.com/memeddc/NabBar. Baseline konteks/fase 00–02
 di-commit sebagai 8e69281; hasil fase berikutnya menggunakan commit terpisah setelah
@@ -144,3 +144,9 @@ worker, credential, helper pengujian sementara atau data pribadi.
 - CI menjalankan supabase:verify (12 tes) dan db:config:check, tanpa memerlukan Docker/credential. Koneksi nyata diuji secara terpisah. Supabase JS/SSR/client auth/admin belum dibuat sebelum ada consumer fitur.
 - Docker tidak tersedia pada Windows pengujian; native runtime CLI tidak mendukung Windows. Start/reset DB/lint DB/pgTAP/types belum diuji nyata. Tidak ada migration aplikasi/seed/SQL test/database.types.ts di repo v2; script test/types menolak hasil kosong. Runtime DB dan tes schema harus siap sebelum fitur schema fase 05.
 - Koneksi API tidak memberi akses migration. Database hosted lama tetap ada; verifikasi project, hak SQL dan migration history sebelum mengubah schema. Tidak melakukan link/config push/db push/reset cloud pada fase 04. Panduan operasi ada di supabase/README.md dari root repo.
+
+## Status awal fase 05 — MCP dan workflow Git
+
+- Main sudah fast-forward ke e5fcc40 dan dipush, menyimpan baseline serta seluruh hasil fase 00–04. Semua enam branch lokal docs/roadmap-v2 dan phase-00 sampai phase-04 yang sudah tergabung dihapus; dua branch remote phase-03/04 juga dihapus.
+- Pemilik meminta akses Supabase lewat MCP dan pemeriksaan hosted sebelum melanjutkan koneksi localhost. MCP supabase terkonfigurasi enabled dengan OAuth, tetapi startup gagal saat refresh token (respons OAuth tidak dapat diparse). Tool Supabase belum tersedia pada sesi ini; jangan mengklaim inventory/migration lewat MCP telah dilakukan.
+- Implementasi fase 05 belum dibuat, schema hosted belum dibaca/diubah. Docker/WSL belum tersedia lokal; GitHub Actions pada repo publik memiliki runner standar dan CI baseline berhasil. Opsi CI untuk tes database masih perlu disiapkan bila dipakai, tanpa mengganti permintaan pemilik untuk pemeriksaan hosted melalui MCP.

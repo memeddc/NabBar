@@ -88,7 +88,7 @@ Cross-Origin-Opener-Policy: same-origin
 ### Operasional [WAJIB]
 - Secret di Vercel env (Production/Preview terpisah); preview memakai project Supabase staging, bukan produksi.
 - CI: typecheck, lint, unit, tes RLS, `pnpm audit --prod`, gitleaks, cek kunci i18n.
-- Branch `main` terlindungi; merge lewat PR + checklist `security-review`.
+- Untuk penggunaan pribadi, instruksi pemilik terbaru menetapkan commit/push langsung ke main setelah verifikasi dan security-review. Jangan force-push. Gate branch protection/PR sebelum produksi tetap ditinjau pada fase 63 sesuai otorisasi pemilik.
 - Dependabot aktif.
 - Halaman `/.well-known/security.txt` dengan email kontak.
 

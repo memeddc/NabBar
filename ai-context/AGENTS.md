@@ -17,7 +17,7 @@ Baca README, MEMORY, progress dan overview. Buka satu file fase yang diminta, la
 
 Ikuti aturan selesai overview dan security-review sesuai diff. Catat N/A untuk pemeriksaan yang belum berlaku. Jika integrasi/prasyarat belum tersedia, catat blocked dan selesaikan pekerjaan independen yang bisa diverifikasi.
 
-Update progress setelah tugas; ADR bila keputusan berubah, MEMORY bila status/gotcha berubah, spec bila kontrak berubah. Satu branch/PR per fase bila tersedia; tidak otomatis commit/merge/deploy di luar otorisasi pengguna.
+Update progress setelah tugas; ADR bila keputusan berubah, MEMORY bila status/gotcha berubah, spec bila kontrak berubah. Ikuti workflow Git pemilik terbaru: langsung di main; commit/push setelah verifikasi. Tidak melakukan deployment otomatis.
 
 ## Batas operasional
 
@@ -31,4 +31,4 @@ Roadmap dimulai ulang bukan instruksi reset Supabase hosted. Inventaris kondisi 
 
 ## Commit setiap fase
 
-Instruksi pemilik 2026-12-22: setelah setiap fase yang diminta selesai, lulus verifikasi dan progress diperbarui, buat commit dengan pesan Conventional Commits yang jelas lalu push branch fase ke origin. Otorisasi ini berlaku untuk fase berikutnya tanpa konfirmasi ulang. Jangan force-push, merge ke main atau deploy otomatis.
+Instruksi pemilik terbaru: kerjakan langsung di main, tanpa branch fase baru. Setelah verifikasi dan update progress, buat commit Conventional Commits yang jelas lalu push origin/main. Hapus branch pekerjaan yang sudah selesai hanya setelah seluruh commit-nya tersimpan di main dan main terverifikasi sudah dipush. Jangan force-push, menghapus commit yang belum tersimpan, atau deploy otomatis.

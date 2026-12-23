@@ -155,3 +155,9 @@ Status: bagian OCR dibatalkan ADR-020; bagian kesiapan paket produk tetap berlak
 - Probe hosted memakai Auth health dan query nol baris pada nama tabel khusus. 404/PGRST205 yang spesifik diterima sebagai schema probe tidak ada; respons 401/403/404 generik tetap gagal. Ini menggantikan asumsi bahwa OpenAPI root dapat dibaca publishable key: layanan saat ini mensyaratkan secret key pada root tersebut. Tidak menaikkan privilege untuk pemeriksaan koneksi.
 - db:*:local diikat ke cwd/workdir dan identitas lokal, menolak argumen tambahan, membersihkan target/credential environment serta memakai socket Docker lokal. Tidak ada mode cloud pada wrapper. Test/types menolak schema/tes kosong dan tidak menghasilkan placeholder. Script CLI tidak mencetak output mentah yang dapat memuat key.
 - Eksekusi database lokal belum teruji karena Docker tidak tersedia dan native runtime tidak mendukung Windows. Itu tidak menghalangi validasi CLI/config serta probe API hosted, tetapi reset/RLS/lint/types menjadi bukti wajib saat schema pertama hadir. Cloud apply tidak dijalankan tanpa verifikasi akses SQL, project dan history; data hosted lama tidak direset.
+
+## ADR-027 — Pengerjaan langsung di main atas instruksi pemilik (2026-12-22)
+
+- Instruksi pemilik terbaru menggantikan workflow branch fase pada ADR-025/AGENTS: pekerjaan berikutnya langsung di main, dengan verifikasi, progress dan commit Conventional Commits yang rapi lalu push. Tidak membuat branch fase baru.
+- Branch selesai dihapus setelah semua commit-nya sudah tergabung ke main dan origin/main terverifikasi. Fast-forward dipakai untuk membawa hasil fase 00–04 tanpa menulis ulang history; penghapusan lokal memakai -d, bukan -D.
+- Security review, perlindungan credential/data, tanpa force-push dan tanpa deployment otomatis tetap berlaku. Gate workflow produksi ditinjau pada fase rilis; instruksi ini tidak memberi izin menonaktifkan kontrol auth/RLS atau reset hosted.

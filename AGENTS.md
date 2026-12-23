@@ -11,4 +11,4 @@
 
 - Prioritas terbaru: penggunaan pribadi dan testing lokal. Ikuti ai-context/specs/personal-testing.md (relatif root repo). Fase 27, 52–55, 59, 63–64 ditunda. Jangan membuat paywall/langganan, admin platform atau deployment publik sebelum tahap itu diminta; keamanan per fitur dan anggaran tetap berlaku.
 
-- Instruksi pemilik 2026-12-22: setelah setiap fase yang diminta selesai, lulus verifikasi dan progress diperbarui, buat commit dengan pesan Conventional Commits yang jelas lalu push branch fase ke origin. Otorisasi ini berlaku untuk fase berikutnya tanpa konfirmasi ulang. Jangan force-push, merge ke main atau deploy otomatis.
+- Instruksi pemilik terbaru: kerjakan langsung di main, tanpa branch fase baru. Setelah verifikasi dan update progress, buat commit Conventional Commits yang jelas lalu push origin/main. Hapus branch pekerjaan yang sudah selesai hanya setelah seluruh commit-nya tersimpan di main dan main terverifikasi sudah dipush. Jangan force-push, menghapus commit yang belum tersimpan, atau deploy otomatis.

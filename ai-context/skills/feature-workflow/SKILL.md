@@ -13,6 +13,6 @@ description: Selesaikan satu fase kecil Nabung Bareng secara utuh, dengan kode m
 6. Jalankan pemeriksaan repo yang sudah tersedia menurut overview. Review security sesuai diff; N/A untuk fitur yang belum hadir. Bersihkan import, file dan dependency yang ditinggalkan perubahan ini.
 7. Update progress dengan perintah/hasil/keterbatasan. Perbarui spec/ADR/MEMORY hanya bila kontrak/keputusan/gotcha berubah. Laporkan hasil dan cara coba, lalu berhenti.
 
-Satu branch/PR per fase bila tersedia; otorisasi pengguna tetap menentukan commit/merge/deploy. Scope tambahan dicatat untuk fase lain, tidak diimplementasikan otomatis. Keamanan fitur saat ini tidak boleh ditunda sebagai penyederhanaan.
+Workflow Git mengikuti instruksi pemilik terbaru: langsung di main, commit/push sesudah verifikasi, tanpa membuat branch fase baru. Scope tambahan dicatat untuk fase lain, tidak diimplementasikan otomatis. Keamanan fitur saat ini tidak boleh ditunda sebagai penyederhanaan.
 
 Untuk scope saat ini, ikuti personal-testing.md. Lewati fase deferred dan jangan membuat dependency billing/admin agar fitur personal dapat diuji. Tidak ada entitlement bypass atau fake Pro; fitur pribadi memakai guard keanggotaan biasa.
