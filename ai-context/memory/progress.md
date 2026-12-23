@@ -303,6 +303,13 @@ Review security pada perubahan fase ini:
 - Mengganti pencocokan substring dengan allowlist public precache pada pathname setiap entri Cache Storage. Ini tetap menolak HTML account dan API/auth, sekaligus mengizinkan chunk JS publik. Kebijakan cache aplikasi tidak dilonggarkan.
 - Audit seluruh dependency termasuk dev tooling lulus tanpa temuan. Integrasi penuh tetap menunggu CI; fase 06 belum done.
 
+### 2026-12-23 — Fase 06, fixture status profil lokal
+
+- CI [run 41](https://github.com/memeddc/NabBar/actions/runs/51274988610): checks lulus. Integrasi membuktikan login UI, cache publik, JWT benar-benar expired lalu refresh/rotasi tersimpan di browser/RSC, logout, pencabutan refresh perangkat ini, tema tetap dan sesi perangkat lain tetap aktif.
+- Tes berikutnya gagal saat setup fixture blocked menggunakan service_role melalui Data API: role itu tidak memiliki grant UPDATE pada profiles. Tidak menambah grant, mengubah migration terapan atau membuat bypass aplikasi demi fixture.
+- Setup blocked/unblock/missing fixture dialihkan ke psql pada container dan socket Postgres lokal tetap. Guard config/URL/DOCKER_HOST diwarisi dari tooling lokal; ID harus UUID dan termasuk akun yang dibuat proses tes ini. SQL hanya tiga operasi tetap, tepat satu profil; keluaran mentah/credential tidak dicetak. Client admin Auth hanya dipakai untuk menghapus akun fixture lokal di akhir.
+- Menjalankan kasus en (termasuk blocked/missing) lebih dulu; tes expiry 120 detik pada kasus id setelahnya agar kegagalan setup diketahui sebelum menunggu token. Status akhir tetap menunggu semua tes CI lulus; hosted tidak diubah.
+
 ## Format entri berikutnya
 
 ~~~text

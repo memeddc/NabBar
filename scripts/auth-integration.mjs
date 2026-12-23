@@ -1,14 +1,22 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright";
 import { isPublicPrecacheUrl } from "../lib/pwa/cache-policy.ts";
+import { assertLocalConfig, localEnvironment } from "./db-local.mjs";
 
 // Disposable local stack only. Never accept a hosted URL or inherited cloud keys.
+assertLocalConfig(
+  JSON.parse(
+    readFileSync(new URL("../supabase/config.json", import.meta.url), "utf8"),
+  ),
+);
+const localEnv = localEnvironment(process.env);
 const cli = spawnSync(
   process.execPath,
   ["node_modules/supabase/dist/supabase.js", "status", "--output", "json"],
-  { encoding: "utf8" },
+  { encoding: "utf8", env: localEnv, windowsHide: true },
 );
 assert.equal(cli.status, 0, "Local Supabase must be running");
 const local = JSON.parse(cli.stdout);
@@ -93,6 +101,55 @@ async function cookieSession(context) {
   );
 }
 
+function mutateFixtureProfile(id, operation) {
+  assert.ok(
+    fixtureIds.includes(id) &&
+      /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id),
+    "Only accounts created by this test may be changed",
+  );
+  const statements = {
+    block: `update public.profiles set is_blocked = true where id = '${id}' returning 1`,
+    unblock: `update public.profiles set is_blocked = false where id = '${id}' returning 1`,
+    remove: `delete from public.profiles where id = '${id}' returning 1`,
+  };
+  assert.ok(Object.hasOwn(statements, operation));
+  // Fixture preparation uses the fixed local Docker socket/container and local
+  // Postgres socket. Do not broaden service_role grants just to prepare tests.
+  const result = spawnSync(
+    "docker",
+    [
+      "exec",
+      "supabase_db_nabung-bareng-local",
+      "psql",
+      "-X",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-h",
+      "/var/run/postgresql",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-t",
+      "-A",
+      "-c",
+      `with changed as (${statements[operation]}) select count(*) from changed;`,
+    ],
+    {
+      env: localEnv,
+      encoding: "utf8",
+      timeout: 15000,
+      windowsHide: true,
+    },
+  );
+  assert.equal(result.status, 0, "Local fixture SQL must succeed");
+  assert.equal(
+    result.stdout.trim(),
+    "1",
+    "Exactly one owned local fixture changed",
+  );
+}
+
 async function verifyAccountFlow({ locale, email, password, id }) {
   const context = await browser.newContext({
     viewport: { width: locale === "id" ? 360 : 1280, height: 800 },
@@ -173,7 +230,7 @@ async function verifyAccountFlow({ locale, email, password, id }) {
       "Account fits the viewport",
     );
 
-    if (locale === "en") {
+    if (locale === "id") {
       const old = await cookieSession(context);
       const remaining = old.expires_at * 1000 - Date.now();
       assert.ok(
@@ -259,15 +316,7 @@ async function verifyAccountFlow({ locale, email, password, id }) {
       "Device-local logout leaves another device signed in",
     );
 
-    assert.equal(
-      (
-        await fixtureAdmin
-          .from("profiles")
-          .update({ is_blocked: true })
-          .eq("id", id)
-      ).error,
-      null,
-    );
+    mutateFixtureProfile(id, "block");
     const deniedData = await api.from("profiles").select("id").eq("id", id);
     assert.equal(deniedData.error, null);
     assert.deepEqual(
@@ -291,15 +340,7 @@ async function verifyAccountFlow({ locale, email, password, id }) {
     );
     await expectLoginFailure({ locale, email, password });
 
-    assert.equal(
-      (
-        await fixtureAdmin
-          .from("profiles")
-          .update({ is_blocked: false })
-          .eq("id", id)
-      ).error,
-      null,
-    );
+    mutateFixtureProfile(id, "unblock");
     assert.equal(
       (
         await browserPost(otherDevice, "/api/auth/login", {
@@ -310,10 +351,7 @@ async function verifyAccountFlow({ locale, email, password, id }) {
       ).status(),
       200,
     );
-    assert.equal(
-      (await fixtureAdmin.from("profiles").delete().eq("id", id)).error,
-      null,
-    );
+    mutateFixtureProfile(id, "remove");
     const missing = await otherDevice.request.get(
       `${origin}/${locale}/account`,
       { maxRedirects: 0 },
