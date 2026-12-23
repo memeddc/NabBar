@@ -6,7 +6,7 @@ import { createAuthClient } from "../../../../lib/supabase/server";
 
 export async function POST(request: NextRequest) {
   if (!acceptsAuthRequest(request))
-    return NextResponse.json({ code: "invalid" }, { status: 403 });
+    return NextResponse.json({ code: "requestRejected" }, { status: 403 });
   const parsed = signupSchema.safeParse(await readAuthBody(request));
   if (!parsed.success)
     return NextResponse.json({ code: "invalid" }, { status: 400 });

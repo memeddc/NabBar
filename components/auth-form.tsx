@@ -13,7 +13,12 @@ export function AuthForm({ mode }: Props) {
   const token = useRef("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<
-    "invalid" | "invalidLink" | "rateLimited" | "unavailable" | null
+    | "invalid"
+    | "invalidLink"
+    | "rateLimited"
+    | "requestRejected"
+    | "unavailable"
+    | null
   >(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -48,6 +53,7 @@ export function AuthForm({ mode }: Props) {
       }
       setError(
         result.code === "invalid" ||
+          result.code === "requestRejected" ||
           result.code === "invalidLink" ||
           result.code === "rateLimited"
           ? result.code
@@ -61,7 +67,13 @@ export function AuthForm({ mode }: Props) {
   }
 
   return (
-    <form onSubmit={submit} aria-busy={pending} className="mt-6 space-y-5">
+    <form
+      method="post"
+      action={`/api/auth/${mode}`}
+      onSubmit={submit}
+      aria-busy={pending}
+      className="mt-6 space-y-5"
+    >
       {mode === "signup" && (
         <>
           <div>

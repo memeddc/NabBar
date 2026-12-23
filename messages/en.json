@@ -55,6 +55,7 @@
     "confirmButton": "Confirm email",
     "confirmedTitle": "Email confirmed",
     "confirmedDescription": "Thank you. You can close this page.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "requestRejected": "This request cannot be processed from this page. Reopen this page from the home page."
   }
 }

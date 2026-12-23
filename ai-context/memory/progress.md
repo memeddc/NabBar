@@ -75,6 +75,17 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 
 ## Log sesi
 +
++### 2026-12-23 ? Perbaikan signup dari alamat localhost
++
++- Pemilik membuka localhost:3000 sementara NEXT_PUBLIC_APP_URL adalah 127.0.0.1:3000. Probe aman mereproduksi 403 dari Origin localhost dan 400 validasi dari origin kanonis. Keduanya sebelumnya memakai code invalid, sehingga penolakan Origin keliru ditampilkan sebagai kesalahan email/password; bukan bukti password pengguna terlalu pendek.
++- Layout Auth sekarang mengarahkan alias loopback dengan port/protokol yang sama ke origin aplikasi sebelum formulir diisi. Proxy meneruskan URL internal yang ditimpa server dan HTTP Host mempertahankan host aktual karena NextURL menormalkan loopback. Redirect berada di layout server, sehingga Location absolut tidak diubah framework menjadi redirect relatif berulang. Tidak menambah allowed origin, mengubah .env atau memakai trustHostHeader.
++- Penolakan Origin/content-type signup/confirm memakai requestRejected dengan pesan en/id tersendiri. Pemeriksaan Origin POST tetap persis terhadap appUrl; localhost alias dan situs asing tetap ditolak 403.
++- Form memiliki method=post dan action API eksplisit. Jika JavaScript belum aktif, browser tidak memakai GET untuk mengirim kata sandi ke URL; request form native tetap ditolak oleh guard content-type JSON dan tidak membuat akun. Lampiran HTML pengguna hanya diperiksa untuk diagnosis dan tidak disimpan ke repo.
++- Verifikasi development nyata: GET localhost/id/signup = 307 dengan Location absolut 127.0.0.1:3000/id/signup; GET kanonis = 200/no-store. Markup form POST tersedia. Origin asing/alias ditolak, input invalid pada origin kanonis tetap 400. Server dev proyek diverifikasi lalu direstart untuk memuat perubahan; proyek/proses lain tidak disentuh.
++- Unit auth kini 5 tes, i18n 5 tes dengan 45 kunci; typecheck/lint/format lulus. CI integration ditambah kasus redirect absolut/no loop, form POST sebelum hydration dan error Origin yang tidak menyebut password, selain alur email lokal/RLS yang sudah ada. Hasil CI commit perbaikan dicatat setelah tersedia; tidak mengklaim pengiriman Gmail hosted berhasil.
++- Status fase 05 tetap review: pemeriksaan terakhir hosted masih 0 akun/profil. Pemilik perlu membuka ulang halaman signup kanonis dan mencoba alur email/konfirmasi; jangan meminta password/token di chat. Fase 06 tidak dikerjakan.
++
++
 +### 2026-12-23 ? Pemeriksaan setelah pemilik menyimpan Auth dan SMTP
 +
 +- Pemilik menyatakan seluruh pengaturan sudah disimpan, termasuk SMTP Gmail dan template. Ini laporan pemilik; nilai SMTP/URL/template tidak dibaca kembali oleh agen karena MCP tidak menyediakan pengaturan Auth dan akses browser tidak tersedia.

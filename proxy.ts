@@ -14,10 +14,10 @@ export default function proxy(request: NextRequest) {
     /^\/(?:en|id)\/(?:signup|confirm|check-email|confirmed)\/?$/.test(path);
   if (!auth) return localize(request);
 
+  const config = getSupabaseConfig();
   const nonce = Buffer.from(
     crypto.getRandomValues(new Uint8Array(16)),
   ).toString("base64");
-  const config = getSupabaseConfig();
   const csp = authCsp(
     nonce,
     config.url,
@@ -27,6 +27,7 @@ export default function proxy(request: NextRequest) {
   const incoming = new Headers(request.headers);
   incoming.set("x-nonce", nonce);
   incoming.set("Content-Security-Policy", csp);
+  if (!api) incoming.set("x-auth-url", request.nextUrl.href);
   const forwarded = new NextRequest(request, { headers: incoming });
   const response = api
     ? NextResponse.next({ request: { headers: incoming } })

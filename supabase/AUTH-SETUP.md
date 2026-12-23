@@ -25,7 +25,9 @@ Gunakan project yang sama dengan `.env`. Sebelum mencoba signup:
    pada Dashboard. Subject: `Nabung Bareng — Confirm email / Konfirmasi email`.
    Template memilih en/id dari metadata dan memakai fragmen token_hash; jangan
    menggantinya dengan ConfirmationURL yang langsung mengonsumsi token lewat GET.
-5. Buka `/id/signup` atau `/en/signup` dari localhost. Email dikirim oleh Supabase
+5. Buka `http://127.0.0.1:3000/id/signup` atau `/en/signup`. Halaman Auth
+   pada alias `localhost:3000` diarahkan ke origin APP_URL sebelum form diisi.
+   Origin POST tetap harus sama persis dengan APP_URL. Email dikirim oleh Supabase
    hosted. SMTP bawaan memiliki pembatasan penerima/laju; jangan membeli SMTP atau
    menaikkan paket otomatis bila pengiriman ditolak.
 

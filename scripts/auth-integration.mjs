@@ -61,6 +61,34 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   assert.ok(ready, "Production app ready");
+  const aliasPage = await fetch("http://localhost:3000/id/signup", {
+    redirect: "manual",
+  });
+  assert.equal(
+    aliasPage.status,
+    307,
+    "Local auth alias canonicalizes before form entry",
+  );
+  assert.equal(aliasPage.headers.get("location"), origin + "/id/signup");
+  for (const locale of ["en", "id"]) {
+    const markup = await (await fetch(`${origin}/${locale}/signup`)).text();
+    const form = markup.match(/<form[^>]*>/i)?.[0] ?? "";
+    assert.match(
+      form,
+      /method="post"/i,
+      "Form never submits a password through a GET URL before hydration",
+    );
+    assert.match(form, /action="\/api\/auth\/signup"/i);
+  }
+  for (const path of ["/api/auth/signup", "/api/auth/confirm"]) {
+    const rejected = await post(path, {}, "http://localhost:3000");
+    assert.equal(rejected.status, 403, "Alias never gains POST access");
+    assert.equal(
+      (await rejected.json()).code,
+      "requestRejected",
+      "Origin failures do not blame passwords",
+    );
+  }
   assert.equal(
     (await post("/api/auth/signup", {}, "https://untrusted.example")).status,
     403,

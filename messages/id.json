@@ -55,6 +55,7 @@
     "confirmButton": "Konfirmasi email",
     "confirmedTitle": "Email telah dikonfirmasi",
     "confirmedDescription": "Terima kasih. Anda dapat menutup halaman ini.",
-    "home": "Kembali ke beranda"
+    "home": "Kembali ke beranda",
+    "requestRejected": "Permintaan tidak dapat diproses dari halaman ini. Buka kembali halaman ini melalui beranda."
   }
 }

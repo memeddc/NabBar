@@ -2,6 +2,63 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { signupSchema, confirmationSchema } from "../lib/auth/validation.ts";
 import { authCsp } from "../lib/auth/csp.ts";
+import { canonicalAuthUrl } from "../lib/auth/canonical-url.ts";
+
+test("local auth page aliases redirect to the configured origin, preserving route and query", () => {
+  const url = canonicalAuthUrl(
+    "http://localhost:3000/id/signup?from=test",
+    "http://127.0.0.1:3000",
+  );
+  assert.equal(url?.href, "http://127.0.0.1:3000/id/signup?from=test");
+  assert.equal(
+    canonicalAuthUrl(
+      "http://127.0.0.1:3000/en/confirm",
+      "http://127.0.0.1:3000",
+    ),
+    null,
+  );
+  assert.equal(
+    canonicalAuthUrl(
+      "http://localhost:3000/id/signup",
+      "http://127.0.0.1:3000",
+      "127.0.0.1:3000",
+    ),
+    null,
+    "NextURL normalization does not create a redirect loop",
+  );
+  assert.equal(
+    canonicalAuthUrl(
+      "http://localhost:3000/id/signup",
+      "http://127.0.0.1:3000",
+      "untrusted.example",
+    ),
+    null,
+  );
+});
+
+test("canonical navigation never accepts another origin, port or protocol as a local alias", () => {
+  for (const incoming of [
+    "https://untrusted.test/id/signup",
+    "http://localhost.evil.test:3000/id/signup",
+    "http://localhost:3107/id/signup",
+    "https://localhost:3000/id/signup",
+  ])
+    assert.equal(canonicalAuthUrl(incoming, "http://127.0.0.1:3000"), null);
+  assert.equal(
+    canonicalAuthUrl(
+      "http://localhost:3000/id/signup",
+      "https://app.example.test",
+    ),
+    null,
+  );
+  assert.equal(
+    canonicalAuthUrl(
+      "http://localhost:3000//untrusted.test",
+      "http://127.0.0.1:3000",
+    )?.origin,
+    "http://127.0.0.1:3000",
+  );
+});
 
 test("signup rejects short/oversized passwords, invalid email/locale and extra fields", () => {
   const valid = {
