@@ -91,7 +91,7 @@ try {
     (
       await post("/api/auth/confirm", {
         locale: "en",
-        tokenHash: "a".repeat(64),
+        tokenHash: "a".repeat(56),
       })
     ).status,
     400,
@@ -131,7 +131,7 @@ try {
       "Localized email",
     );
     const link = html.match(
-      /href="([^"]+\/confirm#token_hash=[a-f0-9]+)"/i,
+      /href="([^"]+\/confirm#token_hash=(?:pkce_)?[a-f0-9]+)"/i,
     )?.[1];
     assert.ok(link, "Email uses app confirmation fragment");
     const url = new URL(link.replaceAll("&amp;", "&"));
@@ -140,6 +140,16 @@ try {
     const tokenHash = new URLSearchParams(url.hash.slice(1)).get("token_hash");
     const get = await fetch(url);
     assert.equal(get.status, 200, "Scanner GET is safe");
+    const pageHtml = await get.text();
+    const nonce = get.headers
+      .get("content-security-policy")
+      ?.match(/nonce-([^']+)/)?.[1];
+    assert.ok(nonce, "Nonce CSP present");
+    for (const tag of pageHtml.match(/<script[^>]*>/g) ?? [])
+      assert.ok(
+        tag.includes(`nonce="${nonce}"`),
+        "Rendered scripts carry the response nonce",
+      );
     assert.ok(
       get.headers.get("content-security-policy")?.includes("'strict-dynamic'"),
     );

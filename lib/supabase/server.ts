@@ -2,12 +2,13 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getSupabaseConfig } from "./config";
+import type { Database } from "./database.types";
 
 // Only used in mutation handlers, where Next permits writing refreshed cookies.
 export async function createAuthClient() {
   const config = getSupabaseConfig();
   const jar = await cookies();
-  return createServerClient(config.url, config.publishableKey, {
+  return createServerClient<Database>(config.url, config.publishableKey, {
     cookieOptions: {
       httpOnly: true,
       secure: new URL(config.appUrl).protocol === "https:",

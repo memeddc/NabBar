@@ -8,5 +8,5 @@ export const signupSchema = z.strictObject({
 
 export const confirmationSchema = z.strictObject({
   locale: z.enum(["en", "id"]),
-  tokenHash: z.string().regex(/^[a-f0-9]{64}$/i),
+  tokenHash: z.string().regex(/^(?:pkce_)?[a-f0-9]{56}$/i),
 });

@@ -25,8 +25,14 @@ test("signup rejects short/oversized passwords, invalid email/locale and extra f
 });
 
 test("confirmation accepts only token hash and locale, with no redirect/type overrides", () => {
-  const valid = { locale: "en", tokenHash: "a".repeat(64) };
+  const valid = { locale: "en", tokenHash: "a".repeat(56) };
   assert.ok(confirmationSchema.safeParse(valid).success);
+  assert.ok(
+    confirmationSchema.safeParse({
+      locale: "id",
+      tokenHash: "pkce_" + "a".repeat(56),
+    }).success,
+  );
   for (const change of [
     { tokenHash: "bad" },
     { type: "recovery" },
