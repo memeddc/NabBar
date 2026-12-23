@@ -102,7 +102,11 @@ async function verifyAccountFlow({ locale, email, password, id }) {
     const errors = [];
     page.on("pageerror", () => errors.push("browser runtime error"));
     await page.goto(origin + `/${locale}`);
-    await page.evaluate(() => localStorage.setItem("theme", "dark"));
+    const appearance = locale === "id" ? "dark" : "light";
+    await page.evaluate(
+      (value) => localStorage.setItem("nabung-bareng-theme", value),
+      appearance,
+    );
     await page.goto(`http://localhost:3000/${locale}/login`);
     assert.equal(
       page.url(),
@@ -124,13 +128,7 @@ async function verifyAccountFlow({ locale, email, password, id }) {
       (await page.locator("main").textContent()).includes(email),
       "Real login renders the authorized account",
     );
-    assert.equal(
-      await page
-        .locator("html")
-        .getAttribute("class")
-        .then((v) => v.includes("dark")),
-      true,
-    );
+    await page.locator(`html.${appearance}`).waitFor();
     const cookies = await sessionCookies(context);
     assert.ok(cookies.length > 0, "Browser received session cookies");
     assert.ok(
@@ -148,6 +146,23 @@ async function verifyAccountFlow({ locale, email, password, id }) {
         ),
       ),
       "No persistent browser SDK session",
+    );
+    const privateCached = await page.evaluate(async () => {
+      const requests = (
+        await Promise.all(
+          (await caches.keys()).map(async (name) =>
+            (await caches.open(name)).keys(),
+          ),
+        )
+      ).flat();
+      return requests.some((request) =>
+        /\/(?:account|api\/auth)(?:\/|$)/.test(new URL(request.url).pathname),
+      );
+    });
+    assert.equal(
+      privateCached,
+      false,
+      "Service worker never caches account or auth responses",
     );
     const reload = await page.reload();
     assert.equal(reload.status(), 200);
@@ -212,8 +227,8 @@ async function verifyAccountFlow({ locale, email, password, id }) {
       "Logout clears this device's auth cookies",
     );
     assert.equal(
-      await page.evaluate(() => localStorage.getItem("theme")),
-      "dark",
+      await page.evaluate(() => localStorage.getItem("nabung-bareng-theme")),
+      appearance,
       "Logout preserves the non-sensitive preference",
     );
     const revocationProbe = createClient(local.API_URL, key, {
@@ -333,6 +348,28 @@ try {
   }
   assert.ok(ready, "Production app ready");
   browser = await chromium.launch({ headless: true });
+  const invalidSession = await browser.newContext();
+  try {
+    await invalidSession.addCookies([
+      {
+        name: "sb-127-auth-token",
+        value: "invalid-session",
+        url: origin,
+        httpOnly: true,
+        sameSite: "Lax",
+      },
+    ]);
+    const denied = await invalidSession.request.get(`${origin}/id/account`, {
+      maxRedirects: 0,
+    });
+    assert.equal(denied.status(), 307);
+    assert.ok(
+      denied.headers().location.endsWith("/id/login"),
+      "Invalid session is rejected by the server",
+    );
+  } finally {
+    await invalidSession.close();
+  }
   for (const locale of ["en", "id"]) {
     const denied = await fetch(`${origin}/${locale}/account`, {
       redirect: "manual",

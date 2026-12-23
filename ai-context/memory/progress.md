@@ -290,6 +290,13 @@ Review security pada perubahan fase ini:
 - Hosted tidak di-reset, akun pengguna tidak diubah. Spam Gmail dan fasilitas leaked-password protection vendor yang membutuhkan paket tetap gap rilis yang sudah dicatat fase 05.
 - Security review sementara: validasi/Origin, fail-closed guard, cookie/cache, dependency dan secret diperiksa lokal. Bukti layanan/RLS/browser menunggu CI; Storage/workspace/admin/MFA/push N/A karena belum ada. Fase 07 belum dikerjakan.
 
+### 2026-12-23 — Fase 06, regresi fixture browser
+
+- CI [run 39](https://github.com/memeddc/NabBar/actions/runs/51273571711): job checks lulus. Job integrasi melewati DB lokal/migration, 16 pgTAP, lint, types dan build; login UI mencapai akun, lalu tes gagal karena fixture mengisi key tema “theme” padahal aplikasi memakai “nabung-bareng-theme”. Ini kegagalan fixture, bukan bukti seluruh integrasi lulus.
+- Memperbaiki key fixture, menunggu class tema sebelum memeriksa, dan mencakup en/light desktop serta id/dark mobile. Menambah penolakan cookie invalid dan pemeriksaan Cache Storage tanpa respons akun/auth.
+- Smoke development HTTP localhost en/id lulus: form POST/autocomplete, nonce setiap script, no-store, redirect alias login/akun, akses akun anonim, penolakan API GET/Origin/redirect override. Hosted MCP: profiles 1, blocked 0, confirmed 1, tabel publik tanpa RLS 0. Advisor tetap melaporkan satu warning leaked-password protection vendor; tidak ada perubahan paket atau credential.
+- Integrasi penuh menunggu pengulangan CI. Fase 06 tetap in-progress.
+
 ## Format entri berikutnya
 
 ~~~text
