@@ -102,5 +102,8 @@ Referensi: [Supabase CLI](https://supabase.com/docs/guides/local-development/cli
 Migration profiles, 16 pgTAP, lint/types dan alur SMTP en/id nyata sudah lulus di
 GitHub Actions pada stack Supabase lokal terisolasi. Migration signup_profiles
 20261223024825 sudah diterapkan dan diverifikasi di hosted melalui MCP. Pengaturan
-Auth localhost/template masih menunggu Dashboard.
+Pengaturan Auth/SMTP disimpan oleh pemilik; email Gmail diterima dan MCP
+memverifikasi akun terkonfirmasi serta profil yang dibuat tepat sekali. Fase 05
+selesai untuk pengujian pribadi; catatan deliverability dan fasilitas vendor
+produksi ada di AUTH-SETUP.md.
 Lihat [AUTH-SETUP.md](AUTH-SETUP.md) dan progress sebelum mencoba signup hosted.

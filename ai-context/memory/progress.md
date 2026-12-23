@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (review: menunggu uji SMTP Gmail hosted).** 5 fase personal done, 51 todo, 1 review; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–05 selesai untuk pengujian pribadi. Berikutnya: 06.** 6 fase personal done, 51 todo; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | review | main | Migration signup_profiles 20261223024825 diterapkan melalui MCP; RLS/grant/trigger/advisor dan penolakan API anonim terverifikasi. CI DB/email en/id lulus; pemilik melaporkan Auth/SMTP sudah disimpan, uji email nyata hosted masih menunggu hasil |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | done | main | Signup/email Gmail hosted diterima; MCP membuktikan 1 akun terkonfirmasi dan 1 profil id tanpa duplikat/hilang. CI migration/RLS/SMTP en-id serta regresi Origin lulus; catatan spam dan fasilitas vendor Pro disimpan untuk rilis publik |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -74,8 +74,20 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-23 — Fase 05 selesai untuk penggunaan pribadi
+
+- Pemilik melaporkan pendaftaran berhasil dan email diterima di folder spam. Sesuai instruksi terbaru, perbaikan deliverability dicatat untuk nanti; pengiriman email tidak dianggap gagal hanya karena klasifikasi spam.
+- MCP setelah alur nyata: auth_users=1, confirmed_accounts=1, unconfirmed_accounts=0, profiles=1, missing_profiles=0, blocked_profiles=0; locale profil id. Tidak membaca atau mencetak email, ID, password, cookie atau token pengguna. Profil dibuat tepat sekali dan email terverifikasi; tidak membuat fixture atau mereset data hosted.
+- Auth API publik tetap HTTP 200, email provider aktif, signup terbuka dan autoconfirm=false. Konfirmasi email tetap wajib. URL callback/template/SMTP disimpan oleh pemilik; hasil alur hosted dibuktikan laporan penerimaan email dan status akun/profil, bukan klaim pembacaan konfigurasi admin oleh MCP.
+- Bukti en/id dan kegagalan berisiko tetap berlaku: CI 51238084188 pada kode 2e2a88c sukses pada checks dan auth-integration. Reset/migration lokal nyata, 16 pgTAP, lint/types, SMTP Mailpit en/id, scanner GET, confirm POST, replay token, cookie HttpOnly, invalid input, Origin asing/alias, markup form native POST serta CSP nonce lulus. Suite Node berjumlah 26 tes (auth 5, i18n 5, PWA 4, Supabase config/guard 12); 45 kunci pesan cocok. Build/lint/typecheck/format dan smoke produksi lulus. Tidak mengklaim email hosted kedua bahasa sudah diuji dari dua akun nyata; locale Inggris dibuktikan lewat SMTP lokal CI.
+- Migration hosted canonical 20261223024825 tetap dipertahankan. RLS/grant/trigger dan anon denial telah diverifikasi; akun belum verifikasi/blocked ditolak oleh RLS dan pengujian lokal. Tidak menambah client privileged, login/logout, workspace atau fitur fase 06.
+- Advisor terbaru: performance/health complete tanpa temuan; security memiliki satu warning auth_leaked_password_protection disabled. Dokumentasi vendor menyatakan fitur ini Pro ke atas: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection. Sesuai security.md §7 dan personal-testing.md, dicatat sebagai gap sebelum rilis publik; tidak mengaktifkan biaya, tidak mengklaim proteksi vendor aktif dan tidak menonaktifkan kontrol auth/RLS lainnya.
+- Catatan sebelum publikasi: evaluasi deliverability SMTP Gmail/folder spam, proteksi password bocor vendor serta gate produksi terkait. Penggunaan pribadi tetap anggaran tambahan 0; tidak ada deployment publik.
+- Status fase 05 menjadi done pada jalur personal. Berikutnya fase 06 (login, refresh sesi dan logout) tetap todo. Berhenti pada hasil fase 05.
+
 +
-+### 2026-12-23 ? Perbaikan signup dari alamat localhost
++### 2026-12-23 — Perbaikan signup dari alamat localhost
 +
 +- Pemilik membuka localhost:3000 sementara NEXT_PUBLIC_APP_URL adalah 127.0.0.1:3000. Probe aman mereproduksi 403 dari Origin localhost dan 400 validasi dari origin kanonis. Keduanya sebelumnya memakai code invalid, sehingga penolakan Origin keliru ditampilkan sebagai kesalahan email/password; bukan bukti password pengguna terlalu pendek.
 +- Layout Auth sekarang mengarahkan alias loopback dengan port/protokol yang sama ke origin aplikasi sebelum formulir diisi. Proxy meneruskan URL internal yang ditimpa server dan HTTP Host mempertahankan host aktual karena NextURL menormalkan loopback. Redirect berada di layout server, sehingga Location absolut tidak diubah framework menjadi redirect relatif berulang. Tidak menambah allowed origin, mengubah .env atau memakai trustHostHeader.
@@ -86,7 +98,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 +- Status fase 05 tetap review: pemeriksaan terakhir hosted masih 0 akun/profil. Pemilik perlu membuka ulang halaman signup kanonis dan mencoba alur email/konfirmasi; jangan meminta password/token di chat. Fase 06 tidak dikerjakan.
 +
 +
-+### 2026-12-23 ? Pemeriksaan setelah pemilik menyimpan Auth dan SMTP
++### 2026-12-23 — Pemeriksaan setelah pemilik menyimpan Auth dan SMTP
 +
 +- Pemilik menyatakan seluruh pengaturan sudah disimpan, termasuk SMTP Gmail dan template. Ini laporan pemilik; nilai SMTP/URL/template tidak dibaca kembali oleh agen karena MCP tidak menyediakan pengaturan Auth dan akses browser tidak tersedia.
 +- MCP: history signup_profiles 20261223024825 tetap sesuai, advisor security/performance/health complete tanpa temuan, tabel public tanpa RLS = 0. Saat pemeriksaan: akun Auth 0, profil 0 dan profil hilang 0. Tidak membuat akun/fixture atau mengirim email otomatis ke alamat yang belum ditentukan.

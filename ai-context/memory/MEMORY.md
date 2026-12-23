@@ -3,7 +3,7 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-23. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, review** (kode/tes DB-email lulus dan migration hosted terapan; pemilik melaporkan Auth/SMTP siap; uji pengiriman Gmail belum terverifikasi). Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–05 **done untuk penggunaan pribadi**; berikutnya **06, todo**. Signup/email/konfirmasi hosted dan profil sudah terverifikasi; catatan produksi tetap terbuka.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
@@ -91,7 +91,7 @@ Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pe
 
 ## Prioritas terbaru — personal sebelum komersial
 
-Roadmap v2.2: 5 fase personal done (00–04), 51 todo, 1 review (05); 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+Roadmap v2.2: 6 fase personal done (00–05), 51 todo; 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 06; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
 
 ## Gotcha fondasi yang diverifikasi pada fase 00
 
@@ -145,12 +145,12 @@ worker, credential, helper pengujian sementara atau data pribadi.
 - Docker tidak tersedia pada Windows pengujian; native runtime CLI tidak mendukung Windows. Start/reset DB/lint DB/pgTAP/types belum diuji nyata. Tidak ada migration aplikasi/seed/SQL test/database.types.ts di repo v2; script test/types menolak hasil kosong. Runtime DB dan tes schema harus siap sebelum fitur schema fase 05.
 - Koneksi API tidak memberi akses migration. Database hosted lama tetap ada; verifikasi project, hak SQL dan migration history sebelum mengubah schema. Tidak melakukan link/config push/db push/reset cloud pada fase 04. Panduan operasi ada di supabase/README.md dari root repo.
 
-## Handoff fase 05 — 2026-12-23
+## Hasil fase 05 — 2026-12-23
 
-CI 51228489186 sukses: 16 pgTAP, lint/types dan SMTP integration en/id nyata. Migration signup_profiles sudah diterapkan via MCP ke project .env; versi canonical 20261223024825. File lokal diganti namanya agar sama dengan history hosted; SQL tidak diubah dan checksum cocok. RLS/grant/trigger/functions diverifikasi, advisor security/performance/health complete tanpa temuan. Auth/profil tetap 0, tanpa fixture atau reset hosted. Auth API publik mengonfirmasi email aktif, signup terbuka, autoconfirm=false; API profiles anonim ditolak 401/42501. Tipe hosted dihasilkan dan sesuai Row profil yang dipakai client.
+Fase 05 done pada scope pribadi. Pemilik menerima email Gmail (folder spam); MCP membuktikan 1 akun email terverifikasi dan 1 profil locale id, tanpa profil hilang/duplikat atau blocked. Autoconfirm=false tetap aktif. Migration hosted canonical 20261223024825 identik dengan SQL lokal. CI 51238084188 sukses pada kode 2e2a88c: reset/migration, 16 pgTAP, lint/types, SMTP en/id dan regresi signup/Origin/form POST. Jangan mengulang migration, meminta password/token, atau mereset akun nyata.
 
-Sisa review: pemilik melaporkan pengaturan Auth/SMTP Gmail dan template sudah disimpan. Pemeriksaan ulang MCP/localhost lulus; CI terbaru 51232654270 success pada 1ce8f49. Auth API publik mengonfirmasi email aktif, signup terbuka dan autoconfirm=false. Akun/profil saat pemeriksaan masih 0. Tunggu hasil uji signup ? email Gmail nyata ? konfirmasi POST dari pemilik, lalu periksa status akun/profil melalui MCP sebelum done. Browser/inbox tidak tersedia untuk agen; jangan meminta password/token atau mengulang setup MCP. Tidak melanjutkan fase 06 otomatis.
+Catatan produksi: deliverability Gmail/spam ditunda atas instruksi pemilik. Advisor auth_leaked_password_protection disabled adalah fasilitas Pro ke atas; catat dan selesaikan gate sebelum publikasi sesuai security.md §7. Tidak membeli paket, menambah provider/biaya atau mengklaim advisor security sepenuhnya bersih. Berikutnya fase 06 masih todo; fase ini tidak membuat login/logout atau workspace.
 
-## Gotcha signup lokal ? 2026-12-23
+## Gotcha signup lokal — 2026-12-23
 
-localhost dan 127.0.0.1 adalah origin berbeda. Layout Auth mengarahkan alias loopback yang sesuai ke APP_URL sebelum form diisi; POST tetap memerlukan Origin kanonis. NextURL menormalkan loopback, sehingga HTTP Host dipakai hanya untuk navigasi lokal, dan redirect dilakukan di layout agar Location absolut tidak dijadikan relatif oleh proxy. Jangan melonggarkan CSRF untuk menyelesaikan alias. Pesan requestRejected terpisah dari validasi password; form native POST agar tidak mengirim password lewat GET sebelum hydration. Masih menunggu uji Gmail hosted dari pemilik.
+localhost dan 127.0.0.1 adalah origin berbeda. Layout Auth mengarahkan alias loopback yang sesuai ke APP_URL sebelum form diisi; POST tetap memerlukan Origin kanonis. NextURL menormalkan loopback, sehingga HTTP Host dipakai hanya untuk navigasi lokal, dan redirect dilakukan di layout agar Location absolut tidak dijadikan relatif oleh proxy. Jangan melonggarkan CSRF untuk menyelesaikan alias. Pesan requestRejected terpisah dari validasi password; form native POST agar tidak mengirim password lewat GET sebelum hydration. Uji Gmail hosted sudah berhasil pada fase 05; deliverability dicatat untuk rilis publik.

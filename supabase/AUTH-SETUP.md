@@ -6,10 +6,11 @@ Tidak reset hosted, tidak membuat data demo di cloud.
 
 Migration sudah diterapkan melalui MCP pada 2026-12-23. History hosted dan nama
 file lokal sama: 20261223024825. RLS, grant, trigger dan advisor sudah diverifikasi;
-tidak perlu menerapkan ulang migration ini. Sisa konfigurasi adalah langkah 2–4
-di bawah. Auth API mengonfirmasi signup/email aktif dan autoconfirm=false.
-Pengaturan URL/template memerlukan Dashboard; kontrol browser agen tidak tersedia
-di sesi ini. Setelah menyimpan pengaturan, beri tahu agen untuk verifikasi akhir.
+tidak perlu menerapkan ulang migration ini. Pemilik sudah menyimpan pengaturan
+Auth/SMTP dan menerima email melalui Gmail. MCP memverifikasi 1 akun email
+terkonfirmasi dan 1 profil locale id tanpa profil hilang/duplikat. Fase 05 selesai
+untuk testing pribadi. Langkah di bawah menjadi panduan konfigurasi ulang, bukan
+daftar pekerjaan yang masih tertunda.
 
 ## Localhost dengan project hosted
 
@@ -55,3 +56,12 @@ Semua mutasi profil ditolak; pengeditan profil baru hadir pada fase 08.
 
 Leaked-password protection vendor, SMTP produksi dan gate produksi lain harus
 diverifikasi sebelum publikasi; jangan mengklaim tersedia atau mengaktifkan biaya.
+
+## Catatan sebelum publikasi
+
+Email Gmail pada uji hosted diterima di spam; perbaikannya ditunda atas instruksi
+pemilik. Advisor melaporkan leaked-password protection vendor belum aktif. Fitur
+ini tersedia pada Pro ke atas menurut [dokumentasi Supabase](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+Sesuai scope pribadi/security.md §7, catat sebagai gap rilis tanpa mengaktifkan
+paket berbayar. Ini tidak mengurangi kewajiban konfirmasi email, RLS, Origin,
+cookie aman atau validasi aplikasi. Jangan mengklaim siap produksi.

@@ -51,7 +51,7 @@ Instruksi pemilik menentukan scope. PRD menetapkan kebutuhan; spesifikasi meneta
 
 Keamanan fitur yang sudah tersedia wajib lengkap. Penundaan implementasi fitur masa depan bukan izin menunda keamanan fitur saat ini. Detail keputusan baru dicatat di ADR; pertanyaan hanya untuk ambiguitas yang benar-benar menghalangi pekerjaan.
 
-Fase 00–04 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; fase 05 berstatus review: kode dan tes integrasi DB/email lulus serta migration hosted sudah diterapkan melalui MCP. Pemilik melaporkan Auth/SMTP sudah disimpan; uji pengiriman Gmail hosted masih menunggu hasil. Koneksi API hosted sudah diuji baca saja; runtime DB lokal masih memerlukan Docker. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–04.
+Fase 00–05 sudah selesai untuk penggunaan pribadi. Signup, email Gmail, konfirmasi hosted dan profil sudah diverifikasi; bukti serta catatan produksi ada di progress. Berikutnya fase 06 untuk login, sesi dan logout. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang selesai. SMTP spam dan fasilitas vendor berbayar tetap menjadi catatan sebelum publikasi; belum ada deployment publik.
 
 ## Scope terbaru dan biaya
 
