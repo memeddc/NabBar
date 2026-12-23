@@ -1,14 +1,21 @@
 # Fase 05 — konfigurasi Auth
 
-Migration fase ini: `migrations/20261222090000_signup_profiles.sql`.
+Migration fase ini: `migrations/20261223024825_signup_profiles.sql`.
 Hanya tabel profiles, trigger signup, backfill idempoten dan izin profil sendiri.
 Tidak reset hosted, tidak membuat data demo di cloud.
+
+Migration sudah diterapkan melalui MCP pada 2026-12-23. History hosted dan nama
+file lokal sama: 20261223024825. RLS, grant, trigger dan advisor sudah diverifikasi;
+tidak perlu menerapkan ulang migration ini. Sisa konfigurasi adalah langkah 2–4
+di bawah. Auth API mengonfirmasi signup/email aktif dan autoconfirm=false.
+Pengaturan URL/template memerlukan Dashboard; kontrol browser agen tidak tersedia
+di sesi ini. Setelah menyimpan pengaturan, beri tahu agen untuk verifikasi akhir.
 
 ## Localhost dengan project hosted
 
 Gunakan project yang sama dengan `.env`. Sebelum mencoba signup:
 
-1. Terapkan migration yang sudah lolos tes lokal melalui MCP `apply_migration`.
+1. Migration fase 05 sudah diterapkan dan diverifikasi melalui MCP `apply_migration`.
    MCP dalam mode read-only tidak menyediakan tool tersebut; jangan menyamarkan DDL
    sebagai query baca atau memakai secret key untuk melewati pembatasan.
 2. Auth URL configuration: Site URL `http://127.0.0.1:3000` dan hanya dua callback:

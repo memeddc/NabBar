@@ -3,7 +3,7 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-23. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, review** (kode dan tes DB/email CI lulus; migration/config hosted belum diterapkan). Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, review** (kode/tes DB-email lulus dan migration hosted terapan; konfigurasi Auth localhost masih menunggu Dashboard). Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
@@ -147,4 +147,6 @@ worker, credential, helper pengujian sementara atau data pribadi.
 
 ## Handoff fase 05 — 2026-12-23
 
-CI 51228489186 sukses pada 7c6cc6c: 16 pgTAP, lint/types dan SMTP integration en/id nyata. Tipe hasil generate sudah digunakan client. Browser memeriksa 48 kombinasi layout auth. Pemilik sudah mengizinkan database write MCP, login terakhir sukses dengan scope database:read,database:write saja; konfigurasi target .env tidak lagi read_only. Sesi Desktop tetap belum menampilkan apply_migration. Hosted masih kosong dan belum diubah. Site URL Dashboard masih localhost:3000, redirect allowlist kosong. Langkah tersisa: koneksi MCP pada host agen memuat kemampuan tulis, apply migration resmi, konfigurasi Auth/template localhost sesuai supabase/AUTH-SETUP.md lalu verifikasi hosted. Jangan mengulang permintaan izin database write atau mengklaim fase done. Server uji produksi 3107 sudah dihentikan; server dev pengguna 3000 dipertahankan.
+CI 51228489186 sukses: 16 pgTAP, lint/types dan SMTP integration en/id nyata. Migration signup_profiles sudah diterapkan via MCP ke project .env; versi canonical 20261223024825. File lokal diganti namanya agar sama dengan history hosted; SQL tidak diubah dan checksum cocok. RLS/grant/trigger/functions diverifikasi, advisor security/performance/health complete tanpa temuan. Auth/profil tetap 0, tanpa fixture atau reset hosted. Auth API publik mengonfirmasi email aktif, signup terbuka, autoconfirm=false; API profiles anonim ditolak 401/42501. Tipe hosted dihasilkan dan sesuai Row profil yang dipakai client.
+
+Sisa review: konfigurasi Auth/template di Dashboard sesuai supabase/AUTH-SETUP.md. Pengaturan terakhir yang terlihat masih Site URL localhost:3000 tanpa callback; belum terbukti tersimpan. MCP tidak memiliki tool pengaturan Auth dan kontrol browser/native tidak tersedia di host agen ini. Tidak perlu memasang ulang MCP atau meminta ulang izin database write; koneksi MCP dan migration sudah berhasil. Setelah pengguna menyimpan Auth localhost/template, verifikasi lalu tandai fase 05 done. Jangan mengklaim seluruh fase selesai sebelum itu.

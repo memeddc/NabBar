@@ -51,7 +51,7 @@ Instruksi pemilik menentukan scope. PRD menetapkan kebutuhan; spesifikasi meneta
 
 Keamanan fitur yang sudah tersedia wajib lengkap. Penundaan implementasi fitur masa depan bukan izin menunda keamanan fitur saat ini. Detail keputusan baru dicatat di ADR; pertanyaan hanya untuk ambiguitas yang benar-benar menghalangi pekerjaan.
 
-Fase 00–04 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; fase 05 berstatus review: kode dan tes integrasi DB/email lulus, sedangkan migration/config hosted masih menunggu tool migration pada koneksi MCP host agen. Izin database write sudah diberikan. Koneksi API hosted sudah diuji baca saja; runtime DB lokal masih memerlukan Docker. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–04.
+Fase 00–04 sudah diimplementasikan dan diverifikasi lokal. Status terbaru ada di progress; fase 05 berstatus review: kode dan tes integrasi DB/email lulus serta migration hosted sudah diterapkan melalui MCP. Konfigurasi URL callback/template Auth localhost masih menunggu Dashboard. Koneksi API hosted sudah diuji baca saja; runtime DB lokal masih memerlukan Docker. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang sudah selesai. Tidak ada migration hosted atau deployment pada fase 00–04.
 
 ## Scope terbaru dan biaya
 

@@ -6,8 +6,9 @@ Fase 01 menambahkan token Vow, font lokal Plus Jakarta Sans, serta pilihan tema.
 Fase 02 menyediakan Bahasa Indonesia dan Inggris melalui `/id` dan `/en`.
 Fase 03 menambahkan manifest PWA, ikon proyek dan fallback offline kedua bahasa.
 Fase 04 menyediakan konfigurasi dan tooling koneksi Supabase.
-Kode fase 05 menambahkan registrasi dan konfirmasi email en/id; penerapan hosted
-masih menunggu kemampuan migration pada koneksi MCP yang aktif.
+Kode fase 05 menambahkan registrasi dan konfirmasi email en/id. Migration profil
+sudah diterapkan ke hosted melalui MCP; konfigurasi Auth localhost masih perlu
+diselesaikan sesuai supabase/AUTH-SETUP.md.
 
 ## Menjalankan lokal
 
@@ -81,7 +82,8 @@ batas pengujian dicatat di `ai-context/memory/progress.md`.
 
 Roadmap dan aturan pengerjaan berada di [ai-context/README.md](ai-context/README.md).
 Fase 00–04 selesai. Fase 05 berstatus review: kode dan tes integrasi DB/email
-lulus di GitHub Actions, penerapan/config hosted belum selesai. Lihat
+lulus di GitHub Actions, migration hosted sudah diterapkan dan konfigurasi Auth
+localhost belum selesai. Lihat
 [supabase/AUTH-SETUP.md](supabase/AUTH-SETUP.md) sebelum mencoba signup hosted.
 Runtime DB di komputer lokal memerlukan Docker; CI sudah menjalankan stack
 Supabase lokal terisolasi tanpa credential hosted. Autentikasi dan

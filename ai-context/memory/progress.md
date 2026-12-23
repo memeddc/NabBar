@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (review: kode terverifikasi, penerapan hosted menunggu tool migration).** 5 fase personal done, 51 todo, 1 review; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (review: migration hosted terapan; konfigurasi Auth localhost belum lengkap).** 5 fase personal done, 51 todo, 1 review; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | review | main | CI 51228489186 lulus: migration dari nol, 16 pgTAP, lint/types dan email nyata en/id. OAuth database write diizinkan dan login berhasil; tool apply_migration belum tersedia pada sesi Desktop, hosted belum diterapkan |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | review | main | Migration signup_profiles 20261223024825 diterapkan melalui MCP; RLS/grant/trigger/advisor dan penolakan API anonim terverifikasi. CI DB/email en/id lulus; URL callback/template Auth hosted masih menunggu konfigurasi Dashboard |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -74,6 +74,18 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-23 — Migration fase 05 diterapkan melalui MCP Supabase
+
+- Target MCP project_ref cocok dengan URL .env; history migration dan tabel aplikasi kosong sebelum apply, akun Auth 0. Tool metadata URL membutuhkan projects:read, tetapi akses database yang sudah diizinkan berfungsi; tidak meminta scope tambahan atau mengulang OAuth.
+- apply_migration(name=signup_profiles) berhasil. History hosted mencatat versi 20261223024825. Nama file lokal disamakan ke versi hosted, tanpa mengubah byte SQL; checksum SQL ternormalisasi sama dengan statements pada history. Jangan menjalankan kembali versi lama 20261222090000 atau menambahkan duplikat.
+- Verifikasi hosted: tabel public tanpa RLS = 0. profiles hanya memiliki policy SELECT sendiri untuk authenticated, email terverifikasi dan tidak blocked. Anon tidak memiliki SELECT/INSERT/UPDATE/DELETE; authenticated hanya SELECT. Trigger auth signup dan timestamp profil tersedia. Fungsi trigger tidak dapat dipanggil anon/authenticated; hanya helper konfirmasi memiliki EXECUTE authenticated dan search_path kosong.
+- Advisor setelah apply: security, performance dan health complete tanpa temuan. Type generation hosted berhasil dan bentuk Row profiles sesuai tipe dari CI yang dipakai client. Akun/profil tetap 0; tidak ada fixture, seed, reset atau penghapusan data hosted.
+- API publik: Auth settings HTTP 200, email provider aktif, signup tidak dinonaktifkan dan emailAutoconfirm=false. GET profiles anonim menghasilkan HTTP 401/42501. Tidak mencetak key, credential atau respons data pengguna.
+- Verifikasi DB/email lokal nyata tetap didukung CI 51228489186: 16 pgTAP, lint/types dan SMTP en/id. Rename timestamp tidak mengubah schema; CI berikut memvalidasi ulang file canonical yang sama.
+- Sisa fase 05 adalah konfigurasi Auth hosted: Site URL 127.0.0.1:3000, dua callback exact en/id, minimum password 10 dan template confirmation.html. Status terakhir Dashboard menunjukkan localhost:3000 tanpa redirect allowlist; belum ada bukti pengaturan tersebut disimpan. Kontrol native/browser tidak tersedia pada host agen ini, dan MCP tidak mengekspos pengaturan Auth/template. Tidak mencoba bypass lewat SQL atau credential internal.
+- Status tetap review, bukan done. Panduan pengguna ada di supabase/AUTH-SETUP.md. Setelah pengaturan Dashboard selesai, verifikasi konfigurasi/alur hosted dan tutup fase 05; jangan melanjutkan fase 06 otomatis.
+
 
 ### 2026-12-23 — Fase 05: verifikasi selesai, hosted menunggu koneksi tulis aktif
 
