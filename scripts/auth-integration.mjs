@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright";
+import { isPublicPrecacheUrl } from "../lib/pwa/cache-policy.ts";
 
 // Disposable local stack only. Never accept a hosted URL or inherited cloud keys.
 const cli = spawnSync(
@@ -147,7 +148,7 @@ async function verifyAccountFlow({ locale, email, password, id }) {
       ),
       "No persistent browser SDK session",
     );
-    const privateCached = await page.evaluate(async () => {
+    const cachedUrls = await page.evaluate(async () => {
       const requests = (
         await Promise.all(
           (await caches.keys()).map(async (name) =>
@@ -155,14 +156,11 @@ async function verifyAccountFlow({ locale, email, password, id }) {
           ),
         )
       ).flat();
-      return requests.some((request) =>
-        /\/(?:account|api\/auth)(?:\/|$)/.test(new URL(request.url).pathname),
-      );
+      return requests.map((request) => request.url);
     });
-    assert.equal(
-      privateCached,
-      false,
-      "Service worker never caches account or auth responses",
+    assert.ok(
+      cachedUrls.every((value) => isPublicPrecacheUrl(new URL(value).pathname)),
+      "Cache Storage contains only approved public precache paths, including static account JS chunks",
     );
     const reload = await page.reload();
     assert.equal(reload.status(), 200);

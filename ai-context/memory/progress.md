@@ -297,6 +297,12 @@ Review security pada perubahan fase ini:
 - Smoke development HTTP localhost en/id lulus: form POST/autocomplete, nonce setiap script, no-store, redirect alias login/akun, akses akun anonim, penolakan API GET/Origin/redirect override. Hosted MCP: profiles 1, blocked 0, confirmed 1, tabel publik tanpa RLS 0. Advisor tetap melaporkan satu warning leaked-password protection vendor; tidak ada perubahan paket atau credential.
 - Integrasi penuh menunggu pengulangan CI. Fase 06 tetap in-progress.
 
+### 2026-12-23 — Fase 06, koreksi pemeriksaan cache browser
+
+- CI [run 40](https://github.com/memeddc/NabBar/actions/runs/51274249707): checks dan tahap DB/build lulus; login, tema serta cookie browser melewati pemeriksaan. Tes cache gagal karena regex terlalu luas ikut mencocokkan chunk JS statis pada /_next/static/.../account/page-....js. Aset statis publik ini memang termasuk precache yang diizinkan; hasil gagal tersebut belum membuktikan halaman akun disimpan.
+- Mengganti pencocokan substring dengan allowlist public precache pada pathname setiap entri Cache Storage. Ini tetap menolak HTML account dan API/auth, sekaligus mengizinkan chunk JS publik. Kebijakan cache aplikasi tidak dilonggarkan.
+- Audit seluruh dependency termasuk dev tooling lulus tanpa temuan. Integrasi penuh tetap menunggu CI; fase 06 belum done.
+
 ## Format entri berikutnya
 
 ~~~text
