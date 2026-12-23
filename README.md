@@ -7,8 +7,8 @@ Fase 02 menyediakan Bahasa Indonesia dan Inggris melalui `/id` dan `/en`.
 Fase 03 menambahkan manifest PWA, ikon proyek dan fallback offline kedua bahasa.
 Fase 04 menyediakan konfigurasi dan tooling koneksi Supabase.
 Kode fase 05 menambahkan registrasi dan konfirmasi email en/id. Migration profil
-sudah diterapkan ke hosted melalui MCP; konfigurasi Auth localhost masih perlu
-diselesaikan sesuai supabase/AUTH-SETUP.md.
+sudah diterapkan ke hosted melalui MCP. Pemilik melaporkan Auth/SMTP sudah
+disimpan; uji pengiriman email Gmail hosted masih menunggu hasil.
 
 ## Menjalankan lokal
 
@@ -82,8 +82,8 @@ batas pengujian dicatat di `ai-context/memory/progress.md`.
 
 Roadmap dan aturan pengerjaan berada di [ai-context/README.md](ai-context/README.md).
 Fase 00–04 selesai. Fase 05 berstatus review: kode dan tes integrasi DB/email
-lulus di GitHub Actions, migration hosted sudah diterapkan dan konfigurasi Auth
-localhost belum selesai. Lihat
+lulus di GitHub Actions dan migration hosted sudah diterapkan. Pemilik melaporkan
+Auth/SMTP sudah disimpan; uji email hosted belum terverifikasi. Lihat
 [supabase/AUTH-SETUP.md](supabase/AUTH-SETUP.md) sebelum mencoba signup hosted.
 Runtime DB di komputer lokal memerlukan Docker; CI sudah menjalankan stack
 Supabase lokal terisolasi tanpa credential hosted. Autentikasi dan

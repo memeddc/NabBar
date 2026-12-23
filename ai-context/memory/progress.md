@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (review: migration hosted terapan; konfigurasi Auth localhost belum lengkap).** 5 fase personal done, 51 todo, 1 review; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (review: menunggu uji SMTP Gmail hosted).** 5 fase personal done, 51 todo, 1 review; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | review | main | Migration signup_profiles 20261223024825 diterapkan melalui MCP; RLS/grant/trigger/advisor dan penolakan API anonim terverifikasi. CI DB/email en/id lulus; URL callback/template Auth hosted masih menunggu konfigurasi Dashboard |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | review | main | Migration signup_profiles 20261223024825 diterapkan melalui MCP; RLS/grant/trigger/advisor dan penolakan API anonim terverifikasi. CI DB/email en/id lulus; pemilik melaporkan Auth/SMTP sudah disimpan, uji email nyata hosted masih menunggu hasil |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -74,6 +74,15 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
++
++### 2026-12-23 ? Pemeriksaan setelah pemilik menyimpan Auth dan SMTP
++
++- Pemilik menyatakan seluruh pengaturan sudah disimpan, termasuk SMTP Gmail dan template. Ini laporan pemilik; nilai SMTP/URL/template tidak dibaca kembali oleh agen karena MCP tidak menyediakan pengaturan Auth dan akses browser tidak tersedia.
++- MCP: history signup_profiles 20261223024825 tetap sesuai, advisor security/performance/health complete tanpa temuan, tabel public tanpa RLS = 0. Saat pemeriksaan: akun Auth 0, profil 0 dan profil hilang 0. Tidak membuat akun/fixture atau mengirim email otomatis ke alamat yang belum ditentukan.
++- Auth settings publik HTTP 200: email aktif, signup tidak dinonaktifkan, autoconfirm=false. Localhost /id/signup dan /en/signup HTTP 200 dengan no-store, CSP nonce dan field email/password. Input invalid ditolak 400, Origin asing 403, GET API confirm 405.
++- CI terbaru pada commit 1ce8f49 selesai success: run 51232654270 (checks serta auth-integration). Migration dari nol, 16 pgTAP, lint/types dan SMTP lokal en/id tetap lulus. Tidak mengklaim tes SMTP Mailpit sebagai bukti pengiriman Gmail hosted.
++- Uji terakhir diminta kepada pemilik: daftar dari localhost, periksa email masuk, lalu tekan Konfirmasi email pada halaman aplikasi. Jangan meminta password atau tautan/token melalui chat. Fase 05 tetap review sampai hasil uji dan status akun/profil hosted dapat diverifikasi; tidak melanjutkan fase 06.
++
 
 ### 2026-12-23 — Migration fase 05 diterapkan melalui MCP Supabase
 
