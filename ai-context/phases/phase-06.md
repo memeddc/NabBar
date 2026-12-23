@@ -19,9 +19,9 @@ Prasyarat: [05](phase-05.md)
 
 ## Selesai jika
 
-- [ ] Login terverifikasi bertahan setelah refresh; logout menutup akses halaman terlindungi.
-- [ ] User blocked ditolak oleh server dan akses data, bukan hanya UI.
-- [ ] Pesan login generik; sesi tidak dibaca JavaScript browser.
+- [x] Login terverifikasi bertahan setelah refresh; logout menutup akses halaman terlindungi.
+- [x] User blocked ditolak oleh server dan akses data, bukan hanya UI.
+- [x] Pesan login generik; sesi tidak dibaca JavaScript browser.
 
 Verifikasi khusus: E2E login/logout, refresh, cookie, user belum verifikasi, dan profil blocked.
 

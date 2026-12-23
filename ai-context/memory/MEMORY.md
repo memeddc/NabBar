@@ -3,7 +3,7 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-23. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–05 **done untuk penggunaan pribadi**; berikutnya **06, todo**. Signup/email/konfirmasi hosted dan profil sudah terverifikasi; catatan produksi tetap terbuka.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–06 **done untuk penggunaan pribadi**; berikutnya **07, todo**. Signup/email/konfirmasi hosted dan profil sudah terverifikasi. Fase 06 login/refresh/logout/guard akun lulus Chromium + Supabase lokal di CI; catatan produksi tetap terbuka.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
@@ -154,3 +154,12 @@ Catatan produksi: deliverability Gmail/spam ditunda atas instruksi pemilik. Advi
 ## Gotcha signup lokal — 2026-12-23
 
 localhost dan 127.0.0.1 adalah origin berbeda. Layout Auth mengarahkan alias loopback yang sesuai ke APP_URL sebelum form diisi; POST tetap memerlukan Origin kanonis. NextURL menormalkan loopback, sehingga HTTP Host dipakai hanya untuk navigasi lokal, dan redirect dilakukan di layout agar Location absolut tidak dijadikan relatif oleh proxy. Jangan melonggarkan CSRF untuk menyelesaikan alias. Pesan requestRejected terpisah dari validasi password; form native POST agar tidak mengirim password lewat GET sebelum hydration. Uji Gmail hosted sudah berhasil pada fase 05; deliverability dicatat untuk rilis publik.
+
+## Fase 06 — sesi server, 2026-12-23
+
+- Login di /en/login atau /id/login; halaman account memvalidasi getUser dan profil/RLS di proxy serta requireUser. Profil hilang/blocked dan user belum terverifikasi ditolak. Error login generik.
+- Cookie HttpOnly/SameSite=Lax, Secure pada HTTPS; tidak ada Supabase browser client/session di localStorage. Refresh proxy diteruskan ke request RSC dan response browser. Client RSC hanya membaca cookie; semua route aplikasi terlindungi berikutnya harus ikut jalur refresh/no-store di proxy.
+- Logout scope local mencabut refresh session perangkat ini dan menghapus cookie. Navigasi dokumen penuh membuang state router; pageshow persisted memuat ulang dokumen private. Tema dan precache publik tetap. Tidak ada runtime private cache/push subscription saat ini. Access token Supabase yang disalin berlaku sampai JWT kedaluwarsa; jangan mengklaim pencabutan instan seluruh token/perangkat.
+- [CI fase 06](https://github.com/memeddc/NabBar/actions/runs/51275993501) lulus checks + auth-integration: 28 tes Node, 16 pgTAP, lint/types DB nyata, email en/id Mailpit, Chromium login/logout, JWT expired lalu rotasi refresh, HttpOnly, cookie invalid, blocked/missing-profile dan isolasi perangkat. En/light 1280 dan id/dark 360 diuji. Playwright dev dependency hanya untuk CI.
+- JWT 120 detik hanya di stack lokal; hosted tidak diubah atau di-reset. CUA/browser pengguna tidak tersedia sesi ini; UI akun hosted dengan password pengguna dan Android/iOS fisik belum diuji. Gmail spam dan warning leaked-password protection vendor tetap backlog sebelum publikasi.
+- Repo langsung main sesuai pemilik; belum mengerjakan fase 07 atau deployment publik.

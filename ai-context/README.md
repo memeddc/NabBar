@@ -51,7 +51,7 @@ Instruksi pemilik menentukan scope. PRD menetapkan kebutuhan; spesifikasi meneta
 
 Keamanan fitur yang sudah tersedia wajib lengkap. Penundaan implementasi fitur masa depan bukan izin menunda keamanan fitur saat ini. Detail keputusan baru dicatat di ADR; pertanyaan hanya untuk ambiguitas yang benar-benar menghalangi pekerjaan.
 
-Fase 00–05 sudah selesai untuk penggunaan pribadi. Signup, email Gmail, konfirmasi hosted dan profil sudah diverifikasi; bukti serta catatan produksi ada di progress. Berikutnya fase 06 untuk login, sesi dan logout. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang selesai. SMTP spam dan fasilitas vendor berbayar tetap menjadi catatan sebelum publikasi; belum ada deployment publik.
+Fase 00–06 sudah selesai untuk penggunaan pribadi. Signup, email Gmail, konfirmasi hosted dan profil sudah diverifikasi. Login, refresh sesi, logout, guard akun dan penolakan profil blocked/hilang lulus tes browser dengan Supabase lokal di CI; bukti serta catatan produksi ada di progress. Berikutnya fase 07 untuk lupa dan ganti password. Prompt fase 00 di atas tetap contoh penggunaan, bukan instruksi mengulang fase yang selesai. SMTP spam dan fasilitas vendor berbayar tetap menjadi catatan sebelum publikasi; belum ada deployment publik.
 
 ## Scope terbaru dan biaya
 

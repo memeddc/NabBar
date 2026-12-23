@@ -9,6 +9,8 @@ Fase 04 menyediakan konfigurasi dan tooling koneksi Supabase.
 Fase 05 menambahkan registrasi dan konfirmasi email en/id. Migration profil
 sudah diterapkan ke hosted melalui MCP. Pendaftaran, email Gmail dan konfirmasi
 hosted berhasil; status akun/profil diverifikasi tanpa membaca credential.
+Fase 06 menyediakan login, refresh sesi server, halaman akun terlindungi dan
+logout perangkat ini. Akun belum terverifikasi, profil hilang atau blocked ditolak.
 
 ## Menjalankan lokal
 
@@ -39,6 +41,12 @@ OFL, tanpa mengambil font dari layanan eksternal.
 Halaman awal dapat dibuka tanpa backend. Untuk pemeriksaan Supabase, salin
 `.env.example` ke `.env`, isi tiga variabelnya, lalu jalankan `pnpm supabase:check`.
 Gunakan project testing yang sudah dimiliki; tidak ada layanan berbayar tambahan.
+
+Untuk mencoba login, buka /id/login atau /en/login dengan akun yang sudah
+terverifikasi. Setelah masuk, halaman account menampilkan email dan tombol Keluar
+atau Sign out. Reload tetap mempertahankan sesi; logout menghapus cookie sesi
+perangkat ini dan menutup akses account. Sesi perangkat lain dan pilihan tema
+tetap aktif. Cookie sesi HttpOnly; browser tidak menyimpan token di localStorage.
 
 ## Pemeriksaan
 
@@ -81,8 +89,8 @@ batas pengujian dicatat di `ai-context/memory/progress.md`.
 ## Scope berikutnya
 
 Roadmap dan aturan pengerjaan berada di [ai-context/README.md](ai-context/README.md).
-Fase 00–05 selesai untuk penggunaan pribadi. Berikutnya fase 06: login, refresh
-sesi dan logout. Bukti pengujian dan catatan sebelum publikasi ada di
+Fase 00–06 selesai untuk penggunaan pribadi. Berikutnya fase 07: lupa dan
+ganti kata sandi. Bukti pengujian dan catatan sebelum publikasi ada di
 [progress](ai-context/memory/progress.md). Panduan Auth ada di
 [supabase/AUTH-SETUP.md](supabase/AUTH-SETUP.md).
 Runtime DB di komputer lokal memerlukan Docker; CI sudah menjalankan stack
@@ -111,7 +119,9 @@ untuk pemakaian offline. pnpm pwa:check menjalankan empat tes batas cache.
 2. Di DevTools Application, periksa manifest, ikon, worker activated dan scope /.
    Cache Storage hanya boleh memuat dua dokumen offline dan aset publik di atas.
 3. Hentikan server lokal atau gunakan mode Offline pada DevTools, lalu navigasi
-   penuh/reload ke path /id/... atau /en/... yang belum dibuka. Harus muncul pesan
+   penuh/reload ke path publik /id/... atau /en/... yang belum dibuka. Route
+   auth, login dan account menggunakan jaringan tanpa fallback offline. Pada
+   path publik harus muncul pesan
    koneksi terputus dalam bahasa yang sesuai; request data tidak mendapat cache.
 4. Hidupkan server/koneksi dan tekan Coba lagi atau Try again. Homepage locale
    harus tampil kembali, dengan tema tetap tersimpan.
@@ -126,7 +136,7 @@ dan buka ikon dari Home Screen. Periksa tampil tanpa toolbar browser, ikon tidak
 terpotong, offline dan retry. Nama menu bergantung versi browser/perangkat.
 Lihat [panduan installability MDN](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
 
-Verifikasi sesi ini memakai browser desktop dan server lokal; instalasi standalone
+Verifikasi PWA fase 03 memakai browser desktop dan server lokal; instalasi standalone
 Android/iOS serta airplane mode pada perangkat fisik belum diuji. Tidak ada
 deployment/tunnel publik yang dibuat untuk melakukan pengujian tersebut.
 

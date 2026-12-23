@@ -1,7 +1,7 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–05 selesai untuk pengujian pribadi. Berikutnya: 06.** 6 fase personal done, 51 todo; 8 fase komersial/produksi deferred.
-Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–06 selesai untuk pengujian pribadi. Berikutnya: 07.** 7 fase personal done, 50 todo; 8 fase komersial/produksi deferred.
+Implementasi fase 00–04 diverifikasi pada 2026-12-22; fase 05–06 pada 2026-12-23. Status fase 07–64 mengikuti tabel di bawah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
 
@@ -13,7 +13,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
 | 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | done | main | Signup/email Gmail hosted diterima; MCP membuktikan 1 akun terkonfirmasi dan 1 profil id tanpa duplikat/hilang. CI migration/RLS/SMTP en-id serta regresi Origin lulus; catatan spam dan fasilitas vendor Pro disimpan untuk rilis publik |
-| 06 | [Login, sesi, dan logout](../phases/phase-06.md) | in-progress | main | Implementasi login, refresh sesi, guard akun dan logout sedang diverifikasi; pengujian destructive hanya fixture Supabase lokal CI |
+| 06 | [Login, sesi, dan logout](../phases/phase-06.md) | done | main | [CI](https://github.com/memeddc/NabBar/actions/runs/51275993501) checks + integrasi Supabase lokal/Chromium lulus: login en/id, cookie HttpOnly, refresh JWT expired, logout, invalid session, profil blocked/hilang dan RLS. Smoke localhost lulus; hosted tidak di-reset |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
 | 09 | [Avatar privat](../phases/phase-09.md) | todo | — | — |
@@ -309,6 +309,19 @@ Review security pada perubahan fase ini:
 - Tes berikutnya gagal saat setup fixture blocked menggunakan service_role melalui Data API: role itu tidak memiliki grant UPDATE pada profiles. Tidak menambah grant, mengubah migration terapan atau membuat bypass aplikasi demi fixture.
 - Setup blocked/unblock/missing fixture dialihkan ke psql pada container dan socket Postgres lokal tetap. Guard config/URL/DOCKER_HOST diwarisi dari tooling lokal; ID harus UUID dan termasuk akun yang dibuat proses tes ini. SQL hanya tiga operasi tetap, tepat satu profil; keluaran mentah/credential tidak dicetak. Client admin Auth hanya dipakai untuk menghapus akun fixture lokal di akhir.
 - Menjalankan kasus en (termasuk blocked/missing) lebih dulu; tes expiry 120 detik pada kasus id setelahnya agar kegagalan setup diketahui sebelum menunggu token. Status akhir tetap menunggu semua tes CI lulus; hosted tidak diubah.
+
+### 2026-12-23 — Fase 06 selesai untuk pengujian pribadi
+
+- Hasil: login en/id dan halaman akun minimal dengan logout. requireUser dan proxy memvalidasi getUser, verifikasi email serta profil lewat RLS; profil missing/blocked dan query error ditolak. Tidak ada dashboard kosong, MFA/admin guard palsu atau fitur fase 07.
+- [CI terverifikasi](https://github.com/memeddc/NabBar/actions/runs/51275993501): checks dan auth-integration success. Frozen install, typecheck, lint, format, build produksi, audit produksi, 28 tes Node, 56 kunci i18n, config CLI, migration/reset lokal, 16 pgTAP, lint DB dan generate/diff types nyata lulus. Audit seluruh dependency termasuk Playwright juga bersih secara lokal.
+- Chromium + Supabase lokal nyata: form login (termasuk salah password), akun terkonfirmasi bertahan setelah reload, menunggu JWT expired kemudian membuktikan expiry baru/rotasi refresh dan cookie browser tersimpan, HttpOnly tak terbaca document.cookie, tanpa auth localStorage, tidak ada cache akun/API di Cache Storage. En/light desktop 1280 dan id/dark mobile 360 tanpa overflow atau runtime error.
+- Logout melalui UI membersihkan cookie, mencabut refresh session perangkat ini, membuang state router dengan navigasi penuh, mempertahankan tema, dan menutup akses akun; sesi perangkat lain tetap aktif. Token access yang sudah disalin mengikuti masa berlaku JWT Supabase, bukan dicabut instan saat logout.
+- Kegagalan: cookie invalid dan akun anonim ditolak server; login unknown/unverified/salah password/blocked/missing profile memakai kode generik yang sama. Existing session blocked/missing ditolak dan dikeluarkan; query Data API dengan akun blocked tidak mendapatkan profil. GET mutation, Origin asing/alias dan mass assignment/redirect override ditolak.
+- Security review PASS untuk scope: Origin + Zod strict, getUser + RLS fail-closed, secure cookie policy, nonce CSP/no-store pada auth/akun/API, token tidak masuk payload/bundle/log, scanner confirmation GET tetap aman, rate limit Supabase Auth dipertahankan. Staged secret scan dan diff whitespace lulus. Tidak ada privileged client aplikasi; admin test hanya menerima stack loopback terisolasi dan membersihkan fixture.
+- Security N/A: workspace/ownership finansial, Storage, admin/MFA, push dan pembayaran belum hadir. Tidak ada cache runtime privat/push yang perlu dihapus; cache publik dan preferensi tetap dipertahankan. Tidak menambah resource/vendor berbayar.
+- Hosted read-only: API sehat; MCP profiles 1, blocked 0, confirmed users 1, tabel publik tanpa RLS 0. Tidak ada migration fase ini, perubahan credential, user fixture atau reset hosted. JWT 120 detik hanya config lokal untuk tes expiry.
+- Batas bukti: browser komputer/CUA tidak tersedia, sehingga tidak mengklaim login UI hosted dengan password pengguna atau perangkat Android/iOS fisik. SMTP Gmail spam serta satu warning advisor leaked-password protection vendor tetap gap rilis yang sudah disetujui untuk dicatat, tanpa upgrade paket. Belum siap publikasi produksi.
+- Progress/README/MEMORY dan checklist fase diperbarui. Berikutnya 07 masih todo dan tidak dikerjakan otomatis; semua pekerjaan tetap langsung main.
 
 ## Format entri berikutnya
 
