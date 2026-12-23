@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "../../components/language-switcher";
 import { ThemePicker } from "../../components/theme-picker";
+import { Link } from "../../i18n/navigation";
 
 export default async function HomePage() {
   const t = await getTranslations("home");
@@ -51,6 +52,12 @@ export default async function HomePage() {
             <p className="mt-4 max-w-[45ch] text-body text-muted">
               {t("description")}
             </p>
+            <Link
+              href="/signup"
+              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-control bg-primary px-5 py-3 text-body font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              {t("signup")}
+            </Link>
           </div>
 
           <div className="p-6 sm:p-10">

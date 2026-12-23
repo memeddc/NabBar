@@ -18,10 +18,24 @@
   "auth": {
     "enabled": true,
     "site_url": "http://127.0.0.1:3000",
-    "additional_redirect_urls": []
+    "additional_redirect_urls": [
+      "http://127.0.0.1:3000/en/confirm",
+      "http://127.0.0.1:3000/id/confirm"
+    ],
+    "minimum_password_length": 10,
+    "email": {
+      "enable_confirmations": true,
+      "otp_expiry": 3600,
+      "template": {
+        "confirmation": {
+          "subject": "Nabung Bareng — Confirm email / Konfirmasi email",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      }
+    }
   },
   "studio": { "enabled": false },
-  "local_smtp": { "enabled": false },
+  "local_smtp": { "enabled": true, "port": 54324 },
   "storage": { "enabled": false },
   "realtime": { "enabled": false },
   "analytics": { "enabled": false },

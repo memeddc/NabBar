@@ -1,6 +1,6 @@
 # Progress — roadmap v2.2
 
-Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (blocked: muat ulang sesi MCP Supabase).** 5 fase personal done, 51 todo, 1 blocked; 8 fase komersial/produksi deferred.
+Direset 2026-12-22 atas permintaan pemilik. **Fase 00–04 selesai. Berikutnya: 05 (in-progress: registrasi dan verifikasi email).** 5 fase personal done, 51 todo, 1 in-progress; 8 fase komersial/produksi deferred.
 Implementasi fase 00–04 diverifikasi pada 2026-12-22; status fase lain tidak berubah. Riwayat implementasi terdahulu ada di [history-v1](history-v1.md).
 
 Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progress = sedang dikerjakan; review = implementasi tersedia dan menunggu review/bukti yang disebut; done = kriteria dan review selesai; blocked = prasyarat menghalangi. Jangan menandai semua fase done saat rilis dengan scope lebih kecil.
@@ -12,7 +12,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 02 | [Bahasa Indonesia dan Inggris](../phases/phase-02.md) | done | phase-02-i18n-v2 | 18 kunci + 5 tes checker; pemeriksaan repo/audit, 13 smoke HTTP, en/id × light/dark × tiga lebar dan tema persisten lulus |
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
-| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | blocked | main | Target MCP disamakan dengan .env dan login ulang berhasil; sesi agen masih gagal startup MCP. Inventory hosted dan implementasi auth belum dibuat |
+| 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | in-progress | main | Inventory MCP berhasil: schema aplikasi/migration/akun kosong dan issues bersih. Implementasi tersedia; tes DB/email CI dan konfigurasi hosted masih menunggu |
 | 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
@@ -74,6 +74,15 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 64 | [Rilis produksi terkontrol](../phases/phase-64.md) | deferred | — | — |
 
 ## Log sesi
+
+### 2026-12-22 — Fase 05: implementasi dan verifikasi berjalan
+
+- MCP sudah berfungsi pada target .env. Tabel public/private aplikasi, fungsi aplikasi, migration dan akun Auth kosong; issues security/performance/health complete tanpa temuan. Log error/fatal/panic 24 jam kosong. Publishable key aktif tersedia. Tidak mengubah data hosted.
+- Tersedia form en/id, API signup dan konfirmasi POST, token dalam fragmen URL, cookie HttpOnly, Origin/Zod/body limit, CSP nonce auth/no-store/no-referrer, serta migration profiles dengan RLS dan backfill idempoten. Hanya SELECT profil sendiri untuk user terverifikasi dan tidak blocked.
+- Local check lulus: auth:check 3 tes, i18n:check 5 tes/44 kunci, pwa:check 4 tes, supabase:verify 12 tes, config CLI valid, typecheck, lint, format, build dan audit produksi tanpa vulnerability.
+- Job CI auth-integration baru menguji reset/migration, 16 pgTAP, lint/types dan email SMTP nyata en/id dengan build produksi. Hasil belum tersedia saat commit implementasi ini; jangan menandai selesai.
+- Hosted tetap read-only: apply_migration tidak tersedia. Konfigurasi Auth/template hosted belum diperiksa/diubah; instruksi tepat ada di supabase/AUTH-SETUP.md. Implementasi fase 06 tidak dibuat.
+
 
 ### 2026-12-22 — Pemulihan target dan login MCP Supabase
 

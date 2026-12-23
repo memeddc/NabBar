@@ -1,0 +1,35 @@
+{{ if eq .Data.locale "id" }}
+<!doctype html>
+<html lang="id">
+  <body>
+    <h1>Konfirmasi email Anda</h1>
+    <p>Satu langkah lagi untuk menyiapkan akun Nabung Bareng.</p>
+    <p>
+      <a href="{{ .SiteURL }}/id/confirm#token_hash={{ .TokenHash }}"
+        >Konfirmasi email</a
+      >
+    </p>
+    <p>
+      Halaman akan meminta konfirmasi sebelum memverifikasi email Anda. Jika
+      Anda tidak mendaftar, abaikan email ini.
+    </p>
+  </body>
+</html>
+{{ else }}
+<!doctype html>
+<html lang="en">
+  <body>
+    <h1>Confirm your email</h1>
+    <p>One more step to set up your Nabung Bareng account.</p>
+    <p>
+      <a href="{{ .SiteURL }}/en/confirm#token_hash={{ .TokenHash }}"
+        >Confirm email</a
+      >
+    </p>
+    <p>
+      The page will ask for confirmation before verifying your email. If you did
+      not sign up, ignore this email.
+    </p>
+  </body>
+</html>
+{{ end }}

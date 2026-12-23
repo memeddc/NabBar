@@ -7,7 +7,8 @@
     "eyebrow": "Ruang untuk berdua",
     "title": "Rencana besar.<br></br>Langkah kecil, bersama.",
     "description": "Ruang untuk merencanakan tabungan bersama. Pelan-pelan, sesuai langkah kalian.",
-    "footer": "Satu langkah kecil, untuk rencana yang besar."
+    "footer": "Satu langkah kecil, untuk rencana yang besar.",
+    "signup": "Buat akun"
   },
   "appearance": {
     "title": "Tampilan yang nyaman",
@@ -31,5 +32,29 @@
     "title": "Koneksi terputus",
     "description": "Sambungkan kembali internet untuk melanjutkan rencana kalian.",
     "retry": "Coba lagi"
+  },
+  "auth": {
+    "signupTitle": "Mulai rencana bersama",
+    "signupDescription": "Buat akun dengan email Anda. Kami akan mengirim tautan konfirmasi sebelum akun bisa digunakan.",
+    "email": "Email",
+    "password": "Kata sandi",
+    "passwordHint": "Gunakan 10–128 karakter. Pilih kata sandi yang unik.",
+    "signupButton": "Buat akun",
+    "working": "Memproses…",
+    "invalid": "Periksa email dan kata sandi Anda. Kata sandi harus berisi 10–128 karakter.",
+    "invalidLink": "Tautan tidak valid, kedaluwarsa, atau sudah digunakan. Silakan buka tautan terbaru dari email Anda.",
+    "unavailable": "Belum bisa diproses. Coba lagi sebentar lagi.",
+    "rateLimited": "Terlalu banyak percobaan. Tunggu beberapa saat sebelum mencoba lagi.",
+    "javascript": "Aktifkan JavaScript untuk melanjutkan dengan aman.",
+    "privateSpace": "Ruang pribadi untuk rencana bersama.",
+    "checkTitle": "Periksa email Anda",
+    "checkDescription": "Jika pendaftaran dapat diproses, email konfirmasi akan dikirim. Periksa juga folder spam, lalu buka tautannya dan tekan Konfirmasi email.",
+    "backSignup": "Kembali ke pendaftaran",
+    "confirmTitle": "Konfirmasi email Anda",
+    "confirmDescription": "Tekan tombol di bawah untuk memverifikasi email yang digunakan saat mendaftar.",
+    "confirmButton": "Konfirmasi email",
+    "confirmedTitle": "Email telah dikonfirmasi",
+    "confirmedDescription": "Terima kasih. Anda dapat menutup halaman ini.",
+    "home": "Kembali ke beranda"
   }
 }

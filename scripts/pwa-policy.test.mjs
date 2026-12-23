@@ -65,6 +65,10 @@ test("only same-origin document navigation receives a fallback; API/auth/RSC nev
     "/auth/callback",
     "/en/api/data",
     "/id/auth/callback",
+    "/en/signup",
+    "/id/confirm",
+    "/id/check-email",
+    "/en/confirmed",
   ]) {
     assert.equal(
       canUseOfflineFallback(new URL(path, origin), "navigate", origin),

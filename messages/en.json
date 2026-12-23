@@ -7,7 +7,8 @@
     "eyebrow": "A space for two",
     "title": "Big plans.<br></br>Small steps, together.",
     "description": "A space to plan your savings together. One small step at a time, at your own pace.",
-    "footer": "One small step, for something bigger."
+    "footer": "One small step, for something bigger.",
+    "signup": "Create an account"
   },
   "appearance": {
     "title": "Make yourself comfortable",
@@ -31,5 +32,29 @@
     "title": "You’re offline",
     "description": "Reconnect to keep planning together.",
     "retry": "Try again"
+  },
+  "auth": {
+    "signupTitle": "Start planning together",
+    "signupDescription": "Create an account with your email. We will send a confirmation link before the account can be used.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "Use 10–128 characters. Choose a unique password.",
+    "signupButton": "Create account",
+    "working": "Working…",
+    "invalid": "Check your email and password. Your password must contain 10–128 characters.",
+    "invalidLink": "This link is invalid, expired, or already used. Open the latest link from your email.",
+    "unavailable": "We could not complete this yet. Please try again shortly.",
+    "rateLimited": "Too many attempts. Please wait before trying again.",
+    "javascript": "Enable JavaScript to continue securely.",
+    "privateSpace": "A private space for shared plans.",
+    "checkTitle": "Check your email",
+    "checkDescription": "If registration can be processed, a confirmation email will arrive. Check your spam folder too, then open the link and press Confirm email.",
+    "backSignup": "Back to registration",
+    "confirmTitle": "Confirm your email",
+    "confirmDescription": "Press the button below to verify the email you used to create your account.",
+    "confirmButton": "Confirm email",
+    "confirmedTitle": "Email confirmed",
+    "confirmedDescription": "Thank you. You can close this page.",
+    "home": "Back to home"
   }
 }

@@ -3,7 +3,7 @@
 ## Status sekarang
 
 - Diperbarui: 2026-12-22. Pemilik meminta pembangunan ulang dengan clean code dan fase lebih kecil.
-- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, blocked** (login MCP berhasil; sesi agen perlu memuat ulang koneksi). Implementasi minimal sudah berjalan dan diverifikasi lokal.
+- Roadmap aktif: **v2.2, 65 fase (00–64)**. Fase 00–04 **done**; fase berikutnya **05, in-progress** (MCP berfungsi; implementasi registrasi diverifikasi lokal, tes integrasi CI/hosted belum selesai). Implementasi minimal sudah berjalan dan diverifikasi lokal.
 - Pemeriksaan repo pada sesi reset: branch main, commit 5318999, hanya AGENTS.md dan ai-context; kode aplikasi lama sudah dihapus oleh perubahan pengguna.
 - Implementasi fase 00 selesai di branch phase-00-foundation-v2. Empat pemeriksaan, audit dependency dan smoke development/produksi lulus lokal; belum ada workflow GitHub/deploy/migration cloud.
 - Implementasi fase 01 selesai di branch phase-01-theme-v2: Tailwind 4, font Jakarta lokal, preferensi tema Terang/Gelap/Sistem. Pemeriksaan repo/audit dan enam kombinasi visual lulus; bukti serta batas perangkat di progress.
@@ -91,7 +91,7 @@ Atas instruksi pemilik, gambar hanya bukti. Tidak ada ekstraksi otomatis atau pe
 
 ## Prioritas terbaru — personal sebelum komersial
 
-Roadmap v2.2: 5 fase personal done (00–04), 51 todo, 1 blocked (05); 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
+Roadmap v2.2: 5 fase personal done (00–04), 51 todo, 1 in-progress (05); 8 fase komersial/produksi deferred. Aktif: 00–26, 28–51, 56–58, 60–62. Ditunda: 27, 52–55, 59, 63–64. Seluruh fitur personal dapat diuji tanpa paywall, billing tables atau fake Pro. Admin/pembayaran/deployment baru dikerjakan setelah instruksi tahap berikutnya. Berikutnya 05; jangan mengimplementasikan semua fase sekaligus. Baca [scope personal](../specs/personal-testing.md). Data/izin/storage tetap aman; biaya tambahan 0 dan OCR tetap dilarang.
 
 ## Gotcha fondasi yang diverifikasi pada fase 00
 
@@ -150,3 +150,7 @@ worker, credential, helper pengujian sementara atau data pribadi.
 - Main sudah fast-forward ke e5fcc40 dan dipush, menyimpan baseline serta seluruh hasil fase 00–04. Semua enam branch lokal docs/roadmap-v2 dan phase-00 sampai phase-04 yang sudah tergabung dihapus; dua branch remote phase-03/04 juga dihapus.
 - Pemilik meminta akses Supabase lewat MCP dan pemeriksaan hosted sebelum melanjutkan koneksi localhost. MCP supabase terkonfigurasi enabled dengan OAuth, tetapi startup gagal saat refresh token (respons OAuth tidak dapat diparse). Target MCP ternyata berbeda dari project .env. Target sudah disamakan melalui CLI resmi dengan read_only=true tetap aktif; login ulang menghasilkan Successfully logged in. Sesi agen saat ini masih melaporkan error startup lama dan belum menyediakan tool Supabase; perlu memuat ulang koneksi/sesi sebelum inventory. Jangan mengklaim inventory/migration lewat MCP telah dilakukan.
 - Implementasi fase 05 belum dibuat, schema hosted belum dibaca/diubah. Docker/WSL belum tersedia lokal; GitHub Actions pada repo publik memiliki runner standar dan CI baseline berhasil. Opsi CI untuk tes database masih perlu disiapkan bila dipakai, tanpa mengganti permintaan pemilik untuk pemeriksaan hosted melalui MCP.
+
+## Fase 05 — implementasi berjalan
+
+MCP berhasil: project cocok, public/private aplikasi, migration dan akun kosong; issues complete tanpa temuan. Registrasi/konfirmasi POST en/id dan migration profiles tersedia. Pemeriksaan kode lokal lulus; tes database/email nyata di CI serta penerapan/config Auth hosted belum selesai. MCP read-only tidak menyediakan apply_migration. Ikuti supabase/AUTH-SETUP.md; jangan klaim hosted siap atau fase 05 done sebelum bukti tersebut ada.
