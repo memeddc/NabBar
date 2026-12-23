@@ -1,8 +1,5 @@
 import { getMessages, getTranslations } from "next-intl/server";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { canonicalAuthUrl } from "../../../lib/auth/canonical-url";
-import { getSupabaseConfig } from "../../../lib/supabase/config";
+import { canonicalizeAuthPage } from "../../../lib/auth/canonical-page";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { LanguageSwitcher } from "../../../components/language-switcher";
@@ -13,16 +10,7 @@ export default async function AuthLayout({
 }: {
   children: ReactNode;
 }) {
-  const incoming = await headers();
-  const requestUrl = incoming.get("x-auth-url");
-  if (requestUrl) {
-    const canonical = canonicalAuthUrl(
-      requestUrl,
-      getSupabaseConfig().appUrl,
-      incoming.get("host"),
-    );
-    if (canonical) redirect(canonical.href);
-  }
+  await canonicalizeAuthPage();
   const app = await getTranslations("app");
   const t = await getTranslations("auth");
   const messages = await getMessages();

@@ -23,6 +23,7 @@
       "http://127.0.0.1:3000/id/confirm"
     ],
     "minimum_password_length": 10,
+    "jwt_expiry": 120,
     "email": {
       "enable_confirmations": true,
       "otp_expiry": 3600,

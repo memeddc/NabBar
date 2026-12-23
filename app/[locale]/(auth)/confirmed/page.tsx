@@ -11,10 +11,10 @@ export default async function ConfirmedPage() {
       </h1>
       <p className="mt-3 text-body text-muted">{t("confirmedDescription")}</p>
       <Link
-        href="/"
+        href="/login"
         className="mt-6 inline-flex min-h-11 items-center rounded-control px-2 text-body font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
       >
-        {t("home")}
+        {t("loginButton")}
       </Link>
     </>
   );

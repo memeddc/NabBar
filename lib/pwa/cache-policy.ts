@@ -31,7 +31,7 @@ export function canUseOfflineFallback(
   return (
     url.origin === origin &&
     mode === "navigate" &&
-    !/^\/(?:en\/|id\/)?(?:api|auth|signup|confirm|check-email|confirmed)(?:\/|$)/.test(
+    !/^\/(?:en\/|id\/)?(?:api|auth|signup|login|account|access-denied|confirm|check-email|confirmed)(?:\/|$)/.test(
       url.pathname,
     )
   );

@@ -13,7 +13,7 @@ Status: deferred = ditunda di luar scope pribadi; todo = belum mulai; in-progres
 | 03 | [PWA yang bisa dipasang](../phases/phase-03.md) | done | phase-03-pwa-v2 | Manifest/SW produksi, cache publik, fallback en/id, recovery dan dev tanpa worker lulus; Android/iOS fisik belum tersedia |
 | 04 | [Koneksi Supabase dan tooling database](../phases/phase-04.md) | done | phase-04-supabase-v2 | API hosted read-only lulus, config CLI valid, 12 tes guard/env + pemeriksaan repo lulus; runtime DB lokal belum diuji karena Docker tidak tersedia |
 | 05 | [Daftar akun dan verifikasi email](../phases/phase-05.md) | done | main | Signup/email Gmail hosted diterima; MCP membuktikan 1 akun terkonfirmasi dan 1 profil id tanpa duplikat/hilang. CI migration/RLS/SMTP en-id serta regresi Origin lulus; catatan spam dan fasilitas vendor Pro disimpan untuk rilis publik |
-| 06 | [Login, sesi, dan logout](../phases/phase-06.md) | todo | — | — |
+| 06 | [Login, sesi, dan logout](../phases/phase-06.md) | in-progress | main | Implementasi login, refresh sesi, guard akun dan logout sedang diverifikasi; pengujian destructive hanya fixture Supabase lokal CI |
 | 07 | [Lupa dan ganti password](../phases/phase-07.md) | todo | — | — |
 | 08 | [Pengaturan profil](../phases/phase-08.md) | todo | — | — |
 | 09 | [Avatar privat](../phases/phase-09.md) | todo | — | — |
@@ -279,6 +279,16 @@ Review security pada perubahan fase ini:
 - Menjaga target PWA Free/Pro; provider pembayaran/harga dan white-label tetap keputusan lanjutan, bukan dependency fondasi.
 - Mengarsipkan status v1 dan menambahkan ADR reset. Belum membuat aplikasi, menjalankan tes aplikasi, atau menerapkan migration hosted pada sesi ini.
 - Verifikasi dokumen: 90 file Markdown, 66 prompt fase (140–196 kata, rata-rata 165), 66 baris todo dan 671 tautan lokal valid; tidak ada dependency hilang/maju. git diff --check lulus. Belum ada aplikasi untuk diuji.
+
+### 2026-12-23 — Fase 06, implementasi dan verifikasi lokal
+
+- Implementasi langsung di main: POST login/logout dengan Origin dan Zod strict, guard getUser + profil/RLS, halaman akun en/id, refresh @supabase/ssr di proxy yang meneruskan cookie ke RSC dan browser. Tidak ada migration baru.
+- Cookie HttpOnly/SameSite=Lax dan Secure pada HTTPS; API/akun no-store + nonce CSP. Logout mencabut refresh session perangkat ini, menghapus cookie dan memakai navigasi dokumen penuh untuk membuang state router; tema dan precache publik dipertahankan. Belum ada cache runtime privat atau push untuk dibersihkan.
+- Lokal lulus: typecheck, lint, format, build produksi, audit produksi tanpa temuan, 28 tes Node (auth 7, i18n 5, PWA 4, Supabase/guard 12), 56 kunci bahasa dan config CLI valid.
+- Tes integrasi Supabase/Docker dan Chromium dijalankan di CI: signup/email nyata Mailpit, login UI, JWT benar-benar kedaluwarsa, refresh/rotasi cookie, logout, isolasi perangkat, profil blocked/hilang dan RLS. JWT 120 detik hanya config stack lokal; hosted tidak diubah. Bukti CI masih menunggu, fase belum dinyatakan selesai.
+- Playwright 1.66.1 dipasang hanya sebagai dev dependency yang langsung dipakai job auth-integration. Browser diunduh hanya ke runner CI. CUA/browser komputer tidak tersedia pada sesi ini; tidak mengklaim pengujian UI hosted/perangkat fisik.
+- Hosted tidak di-reset, akun pengguna tidak diubah. Spam Gmail dan fasilitas leaked-password protection vendor yang membutuhkan paket tetap gap rilis yang sudah dicatat fase 05.
+- Security review sementara: validasi/Origin, fail-closed guard, cookie/cache, dependency dan secret diperiksa lokal. Bukti layanan/RLS/browser menunggu CI; Storage/workspace/admin/MFA/push N/A karena belum ada. Fase 07 belum dikerjakan.
 
 ## Format entri berikutnya
 

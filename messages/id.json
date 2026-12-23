@@ -8,7 +8,8 @@
     "title": "Rencana besar.<br></br>Langkah kecil, bersama.",
     "description": "Ruang untuk merencanakan tabungan bersama. Pelan-pelan, sesuai langkah kalian.",
     "footer": "Satu langkah kecil, untuk rencana yang besar.",
-    "signup": "Buat akun"
+    "signup": "Buat akun",
+    "login": "Masuk"
   },
   "appearance": {
     "title": "Tampilan yang nyaman",
@@ -54,8 +55,18 @@
     "confirmDescription": "Tekan tombol di bawah untuk memverifikasi email yang digunakan saat mendaftar.",
     "confirmButton": "Konfirmasi email",
     "confirmedTitle": "Email telah dikonfirmasi",
-    "confirmedDescription": "Terima kasih. Anda dapat menutup halaman ini.",
+    "confirmedDescription": "Email Anda sudah terverifikasi. Sekarang Anda dapat masuk.",
     "home": "Kembali ke beranda",
-    "requestRejected": "Permintaan tidak dapat diproses dari halaman ini. Buka kembali halaman ini melalui beranda."
+    "requestRejected": "Permintaan tidak dapat diproses dari halaman ini. Buka kembali halaman ini melalui beranda.",
+    "loginTitle": "Selamat datang kembali",
+    "loginDescription": "Masuk dengan email yang sudah terverifikasi dan kata sandi Anda.",
+    "loginButton": "Masuk",
+    "backLogin": "Sudah punya akun? Masuk",
+    "loginFailed": "Belum berhasil masuk. Periksa data Anda dan pastikan email sudah terverifikasi.",
+    "accountTitle": "Akun Anda",
+    "accountDescription": "Anda sudah masuk. Sesi tetap aktif saat halaman ini dimuat ulang.",
+    "logoutButton": "Keluar",
+    "deniedTitle": "Akses akun tidak tersedia",
+    "deniedDescription": "Akun ini dinonaktifkan atau profilnya tidak tersedia. Anda telah keluar."
   }
 }

@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
-type Props = { mode: "signup" | "confirm" };
+type Props = { mode: "signup" | "confirm" | "login" };
 
 export function AuthForm({ mode }: Props) {
   const t = useTranslations("auth");
@@ -15,6 +15,7 @@ export function AuthForm({ mode }: Props) {
   const [error, setError] = useState<
     | "invalid"
     | "invalidLink"
+    | "loginFailed"
     | "rateLimited"
     | "requestRejected"
     | "unavailable"
@@ -34,9 +35,9 @@ export function AuthForm({ mode }: Props) {
       window.history.replaceState(null, "", window.location.pathname);
     }
     const body =
-      mode === "signup"
-        ? { locale, email: form.get("email"), password: form.get("password") }
-        : { locale, tokenHash: token.current };
+      mode === "confirm"
+        ? { locale, tokenHash: token.current }
+        : { locale, email: form.get("email"), password: form.get("password") };
     try {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
@@ -46,6 +47,11 @@ export function AuthForm({ mode }: Props) {
       });
       const result: { code?: string } = await response.json();
       if (response.ok) {
+        if (mode === "login") {
+          // Start a new document so private router state belongs to this session.
+          window.location.replace(`/${locale}/account`);
+          return;
+        }
         router.replace(
           `/${locale}/${mode === "signup" ? "check-email" : "confirmed"}`,
         );
@@ -53,6 +59,7 @@ export function AuthForm({ mode }: Props) {
       }
       setError(
         result.code === "invalid" ||
+          result.code === "loginFailed" ||
           result.code === "requestRejected" ||
           result.code === "invalidLink" ||
           result.code === "rateLimited"
@@ -74,7 +81,7 @@ export function AuthForm({ mode }: Props) {
       aria-busy={pending}
       className="mt-6 space-y-5"
     >
-      {mode === "signup" && (
+      {mode !== "confirm" && (
         <>
           <div>
             <label
@@ -104,16 +111,20 @@ export function AuthForm({ mode }: Props) {
               id="password"
               name="password"
               type="password"
-              autoComplete="new-password"
+              autoComplete={
+                mode === "login" ? "current-password" : "new-password"
+              }
               required
               minLength={10}
               maxLength={128}
-              aria-describedby="password-hint"
+              aria-describedby={mode === "signup" ? "password-hint" : undefined}
               className="min-h-12 w-full rounded-control border border-muted bg-background px-3 text-body outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
-            <p id="password-hint" className="mt-2 text-small text-muted">
-              {t("passwordHint")}
-            </p>
+            {mode === "signup" && (
+              <p id="password-hint" className="mt-2 text-small text-muted">
+                {t("passwordHint")}
+              </p>
+            )}
           </div>
         </>
       )}
@@ -129,7 +140,13 @@ export function AuthForm({ mode }: Props) {
       >
         {pending
           ? t("working")
-          : t(mode === "signup" ? "signupButton" : "confirmButton")}
+          : t(
+              mode === "signup"
+                ? "signupButton"
+                : mode === "login"
+                  ? "loginButton"
+                  : "confirmButton",
+            )}
       </button>
       <noscript>
         <p className="text-small text-muted">{t("javascript")}</p>

@@ -43,13 +43,22 @@ Supabase lokal, SMTP Mailpit dan build produksi. Tidak memakai secrets hosted,
 tidak melakukan deployment dan tidak membuat branch database berbayar.
 
 Dengan Docker lokal: jalankan db:start:local, db:reset:local, db:test:local,
-db:lint:local, db:types:local, build, lalu `node scripts/auth-integration.mjs`.
+db:lint:local, db:types:local, build, `pnpm exec playwright install --with-deps chromium`, lalu
+`node scripts/auth-integration.mjs`. Chromium dipakai di runner CI/Linux; browser
+komputer pengguna tidak dijadikan fixture.
 Port 3000 harus kosong untuk runner tes; script hanya menerima stack 127.0.0.1:54321.
 Migration dan SQL fixtures direset/diuji hanya di stack tersebut.
 
 Cookie sesi HttpOnly, SameSite=Lax, Secure pada HTTPS. HTTP loopback untuk pengujian
 tidak memakai Secure agar cookie dapat dipakai browser; produksi wajib HTTPS.
-Belum ada login/logout atau halaman aplikasi terlindungi pada fase 05.
+Fase 06 menambahkan /en/login dan /id/login serta halaman account terlindungi.
+Proxy dan requireUser memvalidasi getUser serta profil/RLS. Cookie yang di-refresh
+diteruskan ke Server Component dan browser sebelum response dirender. Logout
+mencabut refresh session perangkat ini dan membuang state router lewat navigasi
+penuh. Access token yang sudah disalin mengikuti masa berlaku JWT Supabase;
+logout bukan pencabutan instan seluruh access token atau sesi perangkat lain.
+Config lokal memakai JWT 120 detik untuk membuktikan refresh setelah kedaluwarsa;
+ini tidak mengubah pengaturan hosted.
 Halaman confirmed adalah pesan publik, bukan bukti autentikasi untuk akses data.
 RLS profil hanya mengizinkan user terverifikasi, tidak diblokir dan membaca dirinya.
 Semua mutasi profil ditolak; pengeditan profil baru hadir pada fase 08.

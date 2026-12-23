@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { signupSchema, confirmationSchema } from "../lib/auth/validation.ts";
+import {
+  signupSchema,
+  confirmationSchema,
+  loginSchema,
+  logoutSchema,
+} from "../lib/auth/validation.ts";
+import { authCookieOptions } from "../lib/auth/cookie-options.ts";
 import { authCsp } from "../lib/auth/csp.ts";
 import { canonicalAuthUrl } from "../lib/auth/canonical-url.ts";
 
@@ -99,6 +105,45 @@ test("confirmation accepts only token hash and locale, with no redirect/type ove
       confirmationSchema.safeParse({ ...valid, ...change }).success,
       false,
     );
+});
+
+test("login and logout reject redirect overrides, user IDs and extra input", () => {
+  const credentials = {
+    locale: "id",
+    email: "fixture@example.test",
+    password: "long-enough-fixture",
+  };
+  assert.ok(loginSchema.safeParse(credentials).success);
+  assert.ok(logoutSchema.safeParse({ locale: "en" }).success);
+  for (const extra of [
+    { next: "https://untrusted.test" },
+    { user_id: "forged" },
+    { is_blocked: false },
+  ]) {
+    assert.equal(
+      loginSchema.safeParse({ ...credentials, ...extra }).success,
+      false,
+    );
+    assert.equal(
+      logoutSchema.safeParse({ locale: "id", ...extra }).success,
+      false,
+    );
+  }
+});
+
+test("session cookies are HttpOnly, SameSite Lax and Secure on HTTPS", () => {
+  assert.deepEqual(authCookieOptions("https://app.example.test"), {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+  });
+  assert.deepEqual(authCookieOptions("http://127.0.0.1:3000"), {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    path: "/",
+  });
 });
 
 test("production CSP uses nonce, denies embedding and limits connections", () => {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
+import { chromium } from "playwright";
 
 // Disposable local stack only. Never accept a hosted URL or inherited cloud keys.
 const cli = spawnSync(
@@ -20,6 +21,17 @@ assert.ok(
 const api = createClient(local.API_URL, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+// Administrative credentials are confined to this disposable loopback fixture.
+// Never pass them into the application process or use them against hosted data.
+const fixtureAdmin = createClient(
+  local.API_URL,
+  local.SECRET_KEY ?? local.SERVICE_ROLE_KEY,
+  {
+    auth: { persistSession: false, autoRefreshToken: false },
+  },
+);
+const fixtureIds = [];
+let browser;
 const origin = "http://127.0.0.1:3000";
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
@@ -49,6 +61,265 @@ async function mailbox() {
   assert.ok(response.ok, "Local test mailbox available");
   return response.json();
 }
+
+async function browserPost(context, path, body) {
+  return context.request.post(origin + path, {
+    headers: { Origin: origin },
+    data: body,
+  });
+}
+
+async function expectLoginFailure(credentials) {
+  const response = await post("/api/auth/login", credentials);
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { code: "loginFailed" });
+}
+
+async function sessionCookies(context) {
+  return (await context.cookies()).filter((cookie) =>
+    /-auth-token(?:\.\d+)?$/.test(cookie.name),
+  );
+}
+
+async function cookieSession(context) {
+  const serialized = (await sessionCookies(context))
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))
+    .map((cookie) => cookie.value)
+    .join("");
+  assert.ok(serialized.startsWith("base64-"), "Expected SSR session encoding");
+  return JSON.parse(
+    Buffer.from(serialized.slice(7), "base64url").toString("utf8"),
+  );
+}
+
+async function verifyAccountFlow({ locale, email, password, id }) {
+  const context = await browser.newContext({
+    viewport: { width: locale === "id" ? 360 : 1280, height: 800 },
+  });
+  const otherDevice = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", () => errors.push("browser runtime error"));
+    await page.goto(origin + `/${locale}`);
+    await page.evaluate(() => localStorage.setItem("theme", "dark"));
+    await page.goto(`http://localhost:3000/${locale}/login`);
+    assert.equal(
+      page.url(),
+      `${origin}/${locale}/login`,
+      "Login local alias canonicalizes",
+    );
+    await page.locator('input[name="email"]').fill(email);
+    await page
+      .locator('input[name="password"]')
+      .fill("incorrect-local-password");
+    await page.locator('button[type="submit"]').click();
+    await page.getByRole("alert").waitFor();
+    await page.locator('input[name="password"]').fill(password);
+    await Promise.all([
+      page.waitForURL(`${origin}/${locale}/account`),
+      page.locator('button[type="submit"]').click(),
+    ]);
+    assert.ok(
+      (await page.locator("main").textContent()).includes(email),
+      "Real login renders the authorized account",
+    );
+    assert.equal(
+      await page
+        .locator("html")
+        .getAttribute("class")
+        .then((v) => v.includes("dark")),
+      true,
+    );
+    const cookies = await sessionCookies(context);
+    assert.ok(cookies.length > 0, "Browser received session cookies");
+    assert.ok(
+      cookies.every((c) => c.httpOnly && c.sameSite === "Lax" && !c.secure),
+      "Loopback uses HttpOnly/SameSite cookies; HTTPS policy is unit tested",
+    );
+    assert.ok(
+      !(await page.evaluate(() => document.cookie)).includes("auth-token"),
+      "Browser JS cannot read the session",
+    );
+    assert.ok(
+      await page.evaluate(() =>
+        Object.keys(localStorage).every(
+          (name) => !/supabase|auth-token/.test(name),
+        ),
+      ),
+      "No persistent browser SDK session",
+    );
+    const reload = await page.reload();
+    assert.equal(reload.status(), 200);
+    assert.ok(reload.headers()["cache-control"].includes("no-store"));
+    assert.ok((await page.locator("main").textContent()).includes(email));
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "Account fits the viewport",
+    );
+
+    if (locale === "en") {
+      const old = await cookieSession(context);
+      const remaining = old.expires_at * 1000 - Date.now();
+      assert.ok(
+        remaining <= 125000 && remaining > -5000,
+        "Local JWT expiry must be 120 seconds for real refresh testing",
+      );
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.max(0, remaining + 2000)),
+      );
+      const refreshed = await page.reload();
+      assert.equal(
+        refreshed.status(),
+        200,
+        "Expired access token is refreshed by proxy",
+      );
+      assert.ok((await page.locator("main").textContent()).includes(email));
+      const renewed = await cookieSession(context);
+      assert.ok(
+        renewed.expires_at > old.expires_at,
+        "Browser receives the renewed expiry",
+      );
+      assert.ok(
+        renewed.refresh_token !== old.refresh_token,
+        "Refresh token rotates",
+      );
+      assert.ok(
+        refreshed.headers()["cache-control"].includes("no-store"),
+        "Refresh responses remain private",
+      );
+      console.log(
+        "PASS: real expired-token refresh, rotation, RSC propagation and browser cookie persistence",
+      );
+    }
+
+    const otherLogin = await browserPost(otherDevice, "/api/auth/login", {
+      locale,
+      email,
+      password,
+    });
+    assert.equal(otherLogin.status(), 200);
+    const toRevoke = await cookieSession(context);
+    await Promise.all([
+      page.waitForURL(`${origin}/${locale}/login`),
+      page.locator('button[type="submit"]').click(),
+    ]);
+    assert.equal(
+      (await sessionCookies(context)).length,
+      0,
+      "Logout clears this device's auth cookies",
+    );
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("theme")),
+      "dark",
+      "Logout preserves the non-sensitive preference",
+    );
+    const revocationProbe = createClient(local.API_URL, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    assert.ok(
+      (
+        await revocationProbe.auth.refreshSession({
+          refresh_token: toRevoke.refresh_token,
+        })
+      ).error,
+      "Logout revokes this refresh session",
+    );
+    await page.goto(`${origin}/${locale}/account`);
+    assert.equal(
+      page.url(),
+      `${origin}/${locale}/login`,
+      "Protected access ends after logout",
+    );
+    assert.ok(
+      !(await page.locator("main").textContent()).includes(email),
+      "No old private account state",
+    );
+    const otherAccount = await otherDevice.request.get(
+      `${origin}/${locale}/account`,
+    );
+    assert.equal(otherAccount.status(), 200);
+    assert.ok(
+      (await otherAccount.text()).includes(email),
+      "Device-local logout leaves another device signed in",
+    );
+
+    assert.equal(
+      (
+        await fixtureAdmin
+          .from("profiles")
+          .update({ is_blocked: true })
+          .eq("id", id)
+      ).error,
+      null,
+    );
+    const deniedData = await api.from("profiles").select("id").eq("id", id);
+    assert.equal(deniedData.error, null);
+    assert.deepEqual(
+      deniedData.data,
+      [],
+      "RLS immediately hides a blocked profile",
+    );
+    const blocked = await otherDevice.request.get(
+      `${origin}/${locale}/account`,
+      { maxRedirects: 0 },
+    );
+    assert.equal(blocked.status(), 307);
+    assert.ok(
+      blocked.headers().location.endsWith(`/${locale}/access-denied`),
+      "Existing blocked session rejected by the server",
+    );
+    assert.equal(
+      (await sessionCookies(otherDevice)).length,
+      0,
+      "Blocked session is signed out",
+    );
+    await expectLoginFailure({ locale, email, password });
+
+    assert.equal(
+      (
+        await fixtureAdmin
+          .from("profiles")
+          .update({ is_blocked: false })
+          .eq("id", id)
+      ).error,
+      null,
+    );
+    assert.equal(
+      (
+        await browserPost(otherDevice, "/api/auth/login", {
+          locale,
+          email,
+          password,
+        })
+      ).status(),
+      200,
+    );
+    assert.equal(
+      (await fixtureAdmin.from("profiles").delete().eq("id", id)).error,
+      null,
+    );
+    const missing = await otherDevice.request.get(
+      `${origin}/${locale}/account`,
+      { maxRedirects: 0 },
+    );
+    assert.equal(missing.status(), 307);
+    assert.ok(
+      missing.headers().location.endsWith(`/${locale}/access-denied`),
+      "Missing profile fails closed",
+    );
+    await expectLoginFailure({ locale, email, password });
+    assert.equal(errors.length, 0, "No browser runtime errors");
+    console.log(
+      `PASS: ${locale} browser login, reload, HttpOnly cookies, logout, device isolation, blocked and missing-profile denial`,
+    );
+  } finally {
+    await context.close();
+    await otherDevice.close();
+  }
+}
 try {
   let ready = false;
   for (let i = 0; i < 60; i++) {
@@ -61,6 +332,40 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   assert.ok(ready, "Production app ready");
+  browser = await chromium.launch({ headless: true });
+  for (const locale of ["en", "id"]) {
+    const denied = await fetch(`${origin}/${locale}/account`, {
+      redirect: "manual",
+    });
+    assert.equal(denied.status, 307);
+    assert.ok(denied.headers.get("location").endsWith(`/${locale}/login`));
+    assert.ok(denied.headers.get("cache-control").includes("no-store"));
+    const markup = await (await fetch(`${origin}/${locale}/login`)).text();
+    assert.match(markup.match(/<form[^>]*>/i)?.[0] ?? "", /method="post"/i);
+    assert.match(markup, /autocomplete="current-password"/i);
+  }
+  for (const endpoint of ["login", "logout"]) {
+    assert.equal((await fetch(`${origin}/api/auth/${endpoint}`)).status, 405);
+    assert.equal(
+      (await post(`/api/auth/${endpoint}`, {}, "https://untrusted.example"))
+        .status,
+      403,
+    );
+    assert.equal(
+      (
+        await post(`/api/auth/${endpoint}`, {
+          locale: "en",
+          next: "https://untrusted.example",
+        })
+      ).status,
+      400,
+    );
+  }
+  await expectLoginFailure({
+    locale: "en",
+    email: "unknown@example.test",
+    password: "unknown-local-password",
+  });
   const aliasPage = await fetch("http://localhost:3000/id/signup", {
     redirect: "manual",
   });
@@ -131,6 +436,7 @@ try {
     const signup = await post("/api/auth/signup", { locale, email, password });
     assert.equal(signup.status, 200, "Signup accepted");
     assert.equal((await signup.json()).code, "checkEmail");
+    await expectLoginFailure({ locale, email, password });
     assert.ok(
       (await api.auth.signInWithPassword({ email, password })).error,
       "Unconfirmed account cannot sign in",
@@ -219,6 +525,7 @@ try {
       password,
     });
     assert.equal(error, null);
+    fixtureIds.push(data.user.id);
     const profile = await api
       .from("profiles")
       .select("id,locale,is_blocked")
@@ -232,6 +539,7 @@ try {
       .update({ is_blocked: true })
       .eq("id", data.user.id);
     assert.ok(denied.error, "API cannot mutate blocked flag");
+    await verifyAccountFlow({ locale, email, password, id: data.user.id });
     await api.auth.signOut({ scope: "local" });
     console.log(
       `PASS: ${locale} real SMTP signup, scanner GET, confirmation POST, cookies, replay and profile permissions`,
@@ -241,5 +549,10 @@ try {
     "PASS: invalid input, mass assignment and cross-origin requests rejected",
   );
 } finally {
+  await browser?.close();
+  for (const id of fixtureIds) {
+    const { error } = await fixtureAdmin.auth.admin.deleteUser(id);
+    assert.equal(error, null, "Disposable local account cleaned up");
+  }
   server.kill("SIGTERM");
 }

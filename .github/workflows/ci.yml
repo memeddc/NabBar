@@ -59,6 +59,7 @@ jobs:
           pnpm exec prettier --write lib/supabase/database.types.ts
           git diff --exit-code -- lib/supabase/database.types.ts
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/auth-integration.mjs
       - if: always()
         run: pnpm db:stop:local

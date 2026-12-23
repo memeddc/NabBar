@@ -58,6 +58,12 @@ export default async function HomePage() {
             >
               {t("signup")}
             </Link>
+            <Link
+              href="/login"
+              className="mt-4 ml-3 inline-flex min-h-12 items-center justify-center rounded-control px-4 py-3 text-body font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              {t("login")}
+            </Link>
           </div>
 
           <div className="p-6 sm:p-10">

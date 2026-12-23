@@ -8,7 +8,8 @@
     "title": "Big plans.<br></br>Small steps, together.",
     "description": "A space to plan your savings together. One small step at a time, at your own pace.",
     "footer": "One small step, for something bigger.",
-    "signup": "Create an account"
+    "signup": "Create an account",
+    "login": "Sign in"
   },
   "appearance": {
     "title": "Make yourself comfortable",
@@ -54,8 +55,18 @@
     "confirmDescription": "Press the button below to verify the email you used to create your account.",
     "confirmButton": "Confirm email",
     "confirmedTitle": "Email confirmed",
-    "confirmedDescription": "Thank you. You can close this page.",
+    "confirmedDescription": "Your email is verified. You can now sign in.",
     "home": "Back to home",
-    "requestRejected": "This request cannot be processed from this page. Reopen this page from the home page."
+    "requestRejected": "This request cannot be processed from this page. Reopen this page from the home page.",
+    "loginTitle": "Welcome back",
+    "loginDescription": "Sign in with your verified email and password.",
+    "loginButton": "Sign in",
+    "backLogin": "Already have an account? Sign in",
+    "loginFailed": "We could not sign you in. Check your details and make sure your email is verified.",
+    "accountTitle": "Your account",
+    "accountDescription": "You are signed in. Your session stays active when you refresh this page.",
+    "logoutButton": "Sign out",
+    "deniedTitle": "Account access unavailable",
+    "deniedDescription": "This account is disabled or its profile is unavailable. You have been signed out."
   }
 }
